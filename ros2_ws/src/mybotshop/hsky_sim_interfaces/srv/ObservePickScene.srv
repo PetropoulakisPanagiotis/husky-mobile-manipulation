@@ -1,0 +1,10 @@
+# Observe the cube and table collision boxes in arm_link_base.
+---
+bool success
+string message
+geometry_msgs/Pose cube_pose
+geometry_msgs/Vector3 cube_size
+geometry_msgs/Pose table_pose
+geometry_msgs/Vector3 table_size
+bool held
+bool pad_contact  # Both pads exert force in MuJoCo. False when unmeasured (Gazebo).

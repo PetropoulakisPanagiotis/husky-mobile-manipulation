@@ -1,0 +1,306 @@
+reference_frame: base_footprint
+total_mass_kg: 57.02757090503564
+com_xyz_m:
+- 0.0010376327247934333
+- -0.0003097042747081744
+- 0.1946343849053157
+joint_positions_rad_or_m:
+  arm_joint1: -5.26372808299536e-14
+  arm_joint2: -1.396260001802994
+  arm_joint3: -0.9773839974051222
+  arm_joint4: 5.777834111506439e-13
+  arm_joint5: 2.4434600094057295
+  arm_joint6: -1.209654514099448e-12
+  front_left_wheel_joint: -8.77591762464935e-12
+  front_right_wheel_joint: -6.269591322230342e-12
+  gripper_finger_joint: 0.6800000000033808
+  gripper_left_inner_finger_joint: 0.6800000000033808
+  gripper_left_inner_knuckle_joint: -0.6800000000033808
+  gripper_right_inner_finger_joint: 0.6800000000033808
+  gripper_right_inner_knuckle_joint: -0.6800000000033808
+  gripper_right_outer_knuckle_joint: -0.6800000000033808
+  rear_left_wheel_joint: 6.312489322436347e-12
+  rear_right_wheel_joint: 8.733062213048353e-12
+assumed_zero_joints: []
+links_without_inertial:
+- base_link
+- base_forward_link
+- base_body_link
+- base_footprint
+- front_bumper_mount_link
+- rear_bumper_mount_link
+- base_payload_mount_link
+- front_bumper_link
+- rear_bumper_link
+- front_bumper_face_center_link
+- hokuyo_pad_link
+- hokuyo_mount_link
+- ouster_stand_mount_link
+- ouster_brace_mount_link
+- ouster_ped_mount_link
+- ouster_mount_link
+- arm_mount_link
+- front_storage_box_link
+- basket_camera_depth_frame
+- basket_camera_depth_optical_frame
+- basket_camera_infra1_frame
+- basket_camera_infra1_optical_frame
+- basket_camera_infra2_frame
+- basket_camera_infra2_optical_frame
+- basket_camera_color_frame
+- basket_camera_color_optical_frame
+- basket_camera_accel_frame
+- basket_camera_accel_optical_frame
+- basket_camera_gyro_frame
+- basket_camera_gyro_optical_frame
+- basket_camera_imu_optical_frame
+- arm_flange_link
+- tool0
+- gripper_robotiq_base_link
+- gripper_left_inner_finger_pad
+- gripper_right_inner_finger_pad
+- gripper_left_inner_knuckle_mimic
+- gripper_left_inner_finger_mimic
+- gripper_right_outer_knuckle_mimic
+- gripper_right_inner_knuckle_mimic
+- gripper_right_inner_finger_mimic
+- wrist_camera_depth_frame
+- wrist_camera_depth_optical_frame
+- wrist_camera_infra1_frame
+- wrist_camera_infra1_optical_frame
+- wrist_camera_infra2_frame
+- wrist_camera_infra2_optical_frame
+- wrist_camera_color_frame
+- wrist_camera_color_optical_frame
+- wrist_camera_accel_frame
+- wrist_camera_accel_optical_frame
+- wrist_camera_gyro_frame
+- wrist_camera_gyro_optical_frame
+- wrist_camera_imu_optical_frame
+- os_lidar
+- os_imu
+- base_imu_link
+zero_mass_links: []
+massive_links:
+- link: base_inertial_link
+  mass_kg: 46.034
+  com_xyz_m:
+  - 0.0
+  - 0.0
+  - 0.19428
+- link: front_left_wheel_link
+  mass_kg: 2.637
+  com_xyz_m:
+  - -0.25600000000000006
+  - -0.27749999999999997
+  - 0.16510000000000002
+- link: front_right_wheel_link
+  mass_kg: 2.637
+  com_xyz_m:
+  - -0.25599999999999995
+  - 0.2775000000000001
+  - 0.16510000000000002
+- link: rear_left_wheel_link
+  mass_kg: 2.637
+  com_xyz_m:
+  - 0.25599999999999995
+  - -0.2775000000000001
+  - 0.16510000000000002
+- link: rear_right_wheel_link
+  mass_kg: 2.637
+  com_xyz_m:
+  - 0.25600000000000006
+  - 0.27749999999999997
+  - 0.16510000000000002
+- link: top_frame_link
+  mass_kg: 0.0001
+  com_xyz_m:
+  - -0.179
+  - 2.192117770473762e-17
+  - 0.35660000000000003
+- link: ouster_stand_link
+  mass_kg: 0.0001
+  com_xyz_m:
+  - 0.07600000000000001
+  - -0.161
+  - 0.6986
+- link: ouster_brace_link
+  mass_kg: 0.0001
+  com_xyz_m:
+  - -0.07105467985000002
+  - -0.21
+  - 0.6228144647
+- link: ouster_ped_link
+  mass_kg: 0.0001
+  com_xyz_m:
+  - 0.091
+  - -0.245
+  - 1.1995999999999998
+- link: basket_camera_bracket_link
+  mass_kg: 0.08
+  com_xyz_m:
+  - 0.02800000000000001
+  - -0.22
+  - 1.1186
+- link: basket_camera_mount_link
+  mass_kg: 1.0000000000000001e-07
+  com_xyz_m:
+  - 0.00021263900000000058
+  - -0.24441341
+  - 1.106792818
+- link: basket_camera_sensor_link
+  mass_kg: 1.2e-05
+  com_xyz_m:
+  - -0.03394471142630903
+  - -0.2800294900883572
+  - 1.0901542257820853
+- link: arm_link_base
+  mass_kg: 0.00027000000000000006
+  com_xyz_m:
+  - 0.181
+  - -2.2166107064567096e-17
+  - 0.48763
+- link: arm_link1
+  mass_kg: 0.00023814000000000002
+  com_xyz_m:
+  - 0.18122000000000155
+  - 0.02950999999999997
+  - 0.6512
+- link: arm_link2
+  mass_kg: 0.00022675
+  com_xyz_m:
+  - -0.036629200147379554
+  - 0.03496028571413215
+  - 0.7413832646910506
+- link: arm_link3
+  mass_kg: 0.0001875
+  com_xyz_m:
+  - -0.05973977980717674
+  - 0.010700861984503594
+  - 0.898268196967804
+- link: arm_link4
+  mass_kg: 0.00013192
+  com_xyz_m:
+  - 0.07650026125328659
+  - -0.017978499109202916
+  - 1.0492952232948907
+- link: arm_link5
+  mass_kg: 0.000133854
+  com_xyz_m:
+  - 0.15506717069138126
+  - 0.0031513476047574183
+  - 1.0304743390534012
+- link: arm_link6
+  mass_kg: 1.7000000000000003e-05
+  com_xyz_m:
+  - 0.1620996675046393
+  - 0.006771183389424306
+  - 0.9747880588050709
+- link: gripper_adapter_link
+  mass_kg: 2.0e-05
+  com_xyz_m:
+  - 0.16084888486591145
+  - 1.0518289245744598e-06
+  - 0.9569017886113111
+- link: gripper_robotiq_140_base_link
+  mass_kg: 0.22652
+  com_xyz_m:
+  - 0.15837707642115553
+  - 7.050978526316535e-07
+  - 0.9214879469021797
+- link: gripper_left_outer_knuckle
+  mass_kg: 0.00853198276973456
+  com_xyz_m:
+  - 0.21598333448114393
+  - 0.00020046715607092543
+  - 0.8752930968668362
+- link: gripper_left_outer_finger
+  mass_kg: 0.022614240507152
+  com_xyz_m:
+  - 0.19108025615125385
+  - -0.0003009550269567722
+  - 0.8402330436074674
+- link: gripper_left_inner_finger
+  mass_kg: 0.0104003125914103
+  com_xyz_m:
+  - 0.16778619895080246
+  - -0.00030023667968531915
+  - 0.7810526510962903
+- link: gripper_left_inner_knuckle
+  mass_kg: 0.0271177346495152
+  com_xyz_m:
+  - 0.16873001645370114
+  - -0.0001228164053842645
+  - 0.839910095176408
+- link: gripper_right_outer_knuckle
+  mass_kg: 0.00853198276973456
+  com_xyz_m:
+  - 0.09489284997498369
+  - -0.00019950174008946631
+  - 0.8837609169400992
+- link: gripper_right_outer_finger
+  mass_kg: 0.022614240507152
+  com_xyz_m:
+  - 0.11467393951501154
+  - 0.00030138169912779307
+  - 0.8455761073759572
+- link: gripper_right_inner_finger
+  mass_kg: 0.0104003125914103
+  com_xyz_m:
+  - 0.12950463050912506
+  - 0.0002997731534693048
+  - 0.7837296639761901
+- link: gripper_right_inner_knuckle
+  mass_kg: 0.0271177346495152
+  com_xyz_m:
+  - 0.13676170317838826
+  - 0.00012321546965831488
+  - 0.8421456268351041
+- link: wrist_camera_bracket_link
+  mass_kg: 1.0e-05
+  com_xyz_m:
+  - 0.15873168990019657
+  - 8.291369722739561e-07
+  - 0.9266257256997046
+- link: wrist_camera_mount_link
+  mass_kg: 1.0000000000000001e-07
+  com_xyz_m:
+  - 0.15859220450473066
+  - -0.12963618553445644
+  - 0.9246315492019441
+- link: wrist_camera_sensor_link
+  mass_kg: 1.2e-05
+  com_xyz_m:
+  - 0.20448712627811305
+  - -0.129636354360592
+  - 0.9000199938795634
+- link: ouster_link
+  mass_kg: 5.0e-05
+  com_xyz_m:
+  - 0.091
+  - -0.245
+  - 1.2626
+- link: front_hokuyo_link
+  mass_kg: 1.3000000000000001e-05
+  com_xyz_m:
+  - 0.45494500000000004
+  - 0.13929999999999992
+  - 0.27374
+top_accessory: basket_lid
+inertial_profile: lightweight
+mass_source: urdf
+mass_model_file: null
+mass_model_sha256: null
+mass_model_overrides: []
+absent_mass_model_links: []
+model_kind: nominal_urdf_mass_model
+urdf_sha256: 206f8083c6582c4d5581c001d12a37fa126c052f7ecb84dbb4d6501605a8bc3a
+input_file: husky_description.yaml
+pose_file: null
+joint_state_file: husky_joints.yaml
+ignored_joint_state_names:
+- gripper_right_inner_finger_joint_mimic
+- gripper_left_inner_finger_joint_mimic
+- gripper_left_inner_knuckle_joint_mimic
+- gripper_right_inner_knuckle_joint_mimic
+- gripper_right_outer_knuckle_joint_mimic

@@ -1,0 +1,39 @@
+# Canonical defaults for mujoco_united.launch.py. Each key is a launch argument.
+namespace: /husky
+
+# Built-in worlds: ground (default), tabletop, cafe and cafe_pick_place.
+world: ""
+headless: false
+# World pose of base_forward_link before settling (m, rad).
+x: 0.0
+y: 0.0
+z: 0.145
+yaw: 0.0
+use_lidar: true
+lidar_backend: gpu
+# Gaussian radial range noise in metres, reproducible per sensor acquisition.
+lidar_noise_stddev: 0.01
+lidar_noise_seed: 0
+
+# Local odometry (world-referenced ground truth by default).
+odom_mode: ground_truth
+local_odom_topic: localization/odometry
+
+# Visualization and shared velocity command arbitration.
+use_rviz: true
+use_twist_mux: true
+twist_mux_config: package://hsky_description/config/teleop/twist_mux.yaml
+
+# Robot description and controller inputs.
+inertial_profile: lightweight
+use_manipulator: true  # false removes arm, gripper and wrist camera from the model
+use_manipulator_control: false  # navigation: physically frozen arm/gripper
+manipulator_inertial_profile: inherit  # inherit, physical, or lightweight (1e-4 physical arm inertials)
+frozen_pose_file: package://hsky_description/config/manipulator/frozen_pose.yaml
+top_accessory: basket_lid
+front_storage_box_divider: true
+use_wrist_camera: true
+description_file: package://hsky_description/urdf/hsky_unified.urdf.xacro
+controllers_config: package://hsky_description/urdf/config/controllers/calibrated_mujoco.yaml
+xarm_kinematics_file: package://hsky_description/urdf/config/xarm6/kinematics/default.yaml
+xarm_dynamics_file: package://hsky_description/urdf/config/xarm6/dynamics/default_mujoco.yaml

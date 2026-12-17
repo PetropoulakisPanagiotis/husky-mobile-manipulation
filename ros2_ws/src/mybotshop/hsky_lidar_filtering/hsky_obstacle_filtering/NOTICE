@@ -1,0 +1,14 @@
+Husky LiDAR obstacle filtering
+==============================
+
+Copyright (c) 2026, JunChen
+All rights reserved.
+
+The TUM project team developed hsky_obstacle_filtering for post-fusion
+point cloud filtering. The accompanying LICENSE contains the BSD-3-Clause
+terms for Chen Jun's contributions.
+
+The related hsky_self_filtering_core and hsky_self_filtering_ros packages
+derive from https://github.com/leggedrobotics/robot_self_filter.
+See hsky_lidar_filtering/NOTICE in the source tree for the upstream
+attribution and Willow Garage copyright and license terms.

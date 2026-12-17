@@ -1,0 +1,254 @@
+# GlobalPlanManager coordination, path admission and recovery policy.
+# Planner-independent manager settings; navigation_bringup.launch.py selects
+# exactly one backend (Simple A* or custom State Lattice) using the same
+# mrpt_nav_interfaces/srv/MakePlanTo service type.
+# IMPORTANT: remove_appended_exact_goal=true matches Simple A*'s
+# append_exact_goal=true; do not change one without updating the other.
+# Public controller endpoints now use navigation_controller/* (breaking rename).
+
+global_plan_manager:
+
+  # --------------------------------------------------------------------------
+  # ROS interfaces
+  # --------------------------------------------------------------------------
+  mission_goal_topic: navigation/goal_pose
+  cancel_topic: navigation/cancel_goal
+  # Explicit execution result from the navigation controller. The manager never
+  # declares success from a single geometric TF sample.
+  controller_completion_topic: navigation_controller/completion
+  # Volatile event from the controller when a fully stopped terminal miss is too large for
+  # its bounded local correction. Message type: std_msgs/UInt64 (active plan_id).
+  terminal_replan_request_topic: navigation_controller/terminal_replan_request
+  general_replan_request_topic: navigation_controller/general_replan_request
+
+  # Standalone/default manager service. Top-level bringup overrides this at
+  # startup with the selected planner service; do NOT launch two managers.
+  planner_service: simple_astar_planner_node/make_plan_to
+
+  # Plan ID and Path travel in the same sample.
+  global_plan_topic: navigation/global_plan
+  # nav_msgs/Path mirror for RViz only; controllers must use global_plan_topic.
+  global_path_visualization_topic: navigation/global_path
+  global_waypoints_topic: navigation/global_waypoints
+  status_topic: navigation/global_plan_status
+
+  # --------------------------------------------------------------------------
+  # Frames
+  # --------------------------------------------------------------------------
+  global_frame: map
+  robot_frame: base_footprint
+  robot_tf_max_age_sec: 0.50
+
+  # --------------------------------------------------------------------------
+  # Grid-map readiness / freshness
+  # --------------------------------------------------------------------------
+  require_grid_map: true
+  grid_map_topic: navigation/octomap/projected_map
+  grid_map_is_dynamic: true
+  grid_map_max_age_sec: 3.0
+
+  # Diagnostic-only grid receive heartbeat.
+  # 0.1 Hz = one "Received gridmap..." log about every 10 seconds.
+  # Set 0.0 to disable. This does NOT alter map freshness, timeout, planning,
+  # retries, or any safety decision.
+  grid_receive_diagnostic_rate_hz: 0.1
+
+  # --------------------------------------------------------------------------
+  # Live PointCloud2 readiness / freshness
+  # --------------------------------------------------------------------------
+  require_live_pointcloud: false
+  live_pointcloud_topic: navigation/obstacles
+  live_pointcloud_max_age_sec: 0.75
+
+  # --------------------------------------------------------------------------
+  # Replanning / planner timeout
+  # --------------------------------------------------------------------------
+  # --------------------------------------------------------------------------
+  # Manager coordinator / supervision loop
+  # --------------------------------------------------------------------------
+  # Independent from replan_rate_hz and grid_path_validation_rate_hz.
+  # 5.0 Hz = one manager tick every 0.20 s.
+  # Example: 0.5 Hz = one manager tick every 2.0 s, but this also slows
+  # planner-timeout detection, Collision Monitor event/release processing,
+  # readiness checks, and planner-restart observation.
+  manager_tick_rate_hz: 5.0
+
+  # Default policy: no blind time-based planner refresh. A new mission goal gets
+  # an initial plan; afterwards the manager validates the remaining active path
+  # whenever the authoritative occupancy grid advances. planner is called only
+  # when that swept-footprint check is BLOCKED/UNKNOWN, or when Collision Monitor
+  # independently requests event-driven recovery. Set periodic_replanning=true
+  # if an optimization refresh is desired in addition to these safety triggers.
+  periodic_replanning: false
+  replan_rate_hz: 1.0
+
+  # New occupancy grids trigger a cheap manager-side collision sweep of ONLY the
+  # remaining active path. SAFE -> keep the current plan and do not call planner.
+  # BLOCKED/UNKNOWN -> invalidate/hold the current plan and request planner.
+  # The manager consumes only the newest revision and throttles sweeps to 5 Hz,
+  # so a 10+ Hz mapper cannot force an expensive check on every callback.
+  grid_path_replanning_enabled: false
+  grid_path_validation_rate_hz: 1.0
+
+  # Event-driven replanning from the ACTUAL autonomous Collision Monitor
+  # velocity effect. The final APP safety-limited command then enters twist_mux.
+  # Stock ROS 2 Humble nav2_collision_monitor does not publish its internal
+  # STOP/SLOWDOWN action as a state topic, so the manager observes the command
+  # immediately before and after Collision Monitor. A nonzero raw command that
+  # is held at zero continuously for 0.30 s is treated as a persistent
+  # protective stop and requests a replan. This is deliberately NOT driven by
+  # every PointCloud2 update. Collision Monitor remains the immediate reactive
+  # safety layer while planner is only asked to find a new route after debounce.
+  collision_monitor_replanning_enabled: false
+  collision_monitor_cmd_vel_in_topic: navigation_controller/cmd_vel_raw
+  collision_monitor_cmd_vel_out_topic: navigation_controller/cmd_vel_collision_filtered
+  collision_monitor_stop_replan_delay_sec: 0.30
+  collision_monitor_replan_min_interval_sec: 1.0
+  # No obstacle-snapshot identity gate is used. After the debounce and rate limit,
+  # the manager sends one serialized planner request. The planner uses whichever
+  # obstacle data is newest in its subscriptions when it handles that request.
+
+  # Reject stale or badly paired in/out samples rather than inferring a false
+  # stop from unrelated velocity commands. These are receive-time checks because
+  # geometry_msgs/Twist has no header.
+  collision_monitor_feedback_max_age_sec: 0.30
+  collision_monitor_pair_max_skew_sec: 0.10
+  collision_monitor_linear_velocity_epsilon: 0.005
+  collision_monitor_angular_velocity_epsilon: 0.01
+
+  # Slowdown/approach effects are observed too, but do NOT cause global replans
+  # by default to avoid planner churn during routine near-obstacle speed limiting.
+  # Enable only if experiments show persistent slowdown needs rerouting.
+  collision_monitor_slowdown_replanning_enabled: false
+  collision_monitor_slowdown_replan_delay_sec: 0.75
+  collision_monitor_slowdown_ratio_threshold: 0.95
+
+  # Protective STOP release gate. Once a persistent STOP has actually triggered
+  # an event-driven planner replan, keep the final cmd_vel held at zero even if
+  # Collision Monitor momentarily clears. Automatic release is permitted only
+  # after CLEAR persists for this dwell AND the manager can freshly prove the
+  # remaining active path (old path or an accepted replacement) collision-free
+  # on the latest authoritative grid. BLOCKED/UNKNOWN remains held.
+  collision_monitor_release_gate_enabled: false
+  collision_monitor_release_clear_dwell_sec: 0.30
+  collision_monitor_protective_hold_topic: navigation/collision_protective_hold
+
+  # End-to-end service watchdog. Simple A* has its own search-time budget;
+  # map preparation, smoothing, final path validation and ROS scheduling
+  # scheduling, and serialization occur outside that budget. A timeout normally
+  # invalidates the active path, except for an optimization-only PERIODIC_REPLAN
+  # that became irrelevant after the robot entered the bounded terminal region:
+  # that result is abandoned only when the retained same-goal path is explicitly
+  # footprint-clear on the latest authoritative grid. If the local pending
+  # request can be removed, retries remain blocked until DDS observes the planner
+  # service disappear and return; this avoids overlapping a potentially still-
+  # running service callback.
+  planner_response_timeout_sec: 7.0
+  # Outside the terminal approach, one nominal period plus this grace defines
+  # when planner refresh HEALTH becomes late. Plan age alone no longer invalidates
+  # an executable path: the manager re-checks the remaining same-goal corridor
+  # against the latest authoritative grid and continues only when it is explicitly
+  # safe. BLOCKED/UNKNOWN corridor safety still causes an immediate empty-plan
+  # invalidation. The terminal approach suppresses optimization-only periodic
+  # refreshes entirely; TF/grid/cloud freshness and Collision Monitor remain active.
+  plan_refresh_grace_sec: 1.0
+
+  # --------------------------------------------------------------------------
+  # Plan acceptance / failure behavior
+  # --------------------------------------------------------------------------
+  minimum_path_poses: 2
+  # Optional direct goal-only handover when already near the goal.
+  # Disabled by default; enabled only after separate validation.
+  allow_goal_only_plan: false
+  goal_only_position_tolerance: 0.12
+
+  # Once an already accepted same-goal path reaches the final lattice-sized
+  # approach window, do not issue optimization-only PERIODIC_REPLAN requests.
+  # Continue the accepted path instead. A persistent Collision Monitor STOP
+  # remains an event-driven override and still requests planner replanning.
+  # This is a replanning-suppression window, not the planner endpoint tolerance.
+  # The live OctoMap grid is 0.075 m; GOAL_ONLY handling remains active
+  # once the robot is within the 0.10 m mission-position tolerance.
+  terminal_approach_periodic_replan_suppression_enabled: false
+  terminal_approach_distance: 0.30
+
+  # The Simple A* planner appends the exact requested goal after its
+  # collision-checked trajectory endpoint. Validate that exact point first, then remove it from
+  # the executable XY path so Pure Pursuit never drives a synthetic final chord.
+  # The exact requested yaw is copied onto the final genuine planner pose so the
+  # controller still performs the requested terminal yaw alignment.
+  # NOTE: APP terminal XY error is relative to that executable endpoint,
+  # which can differ from the originally requested goal by up to the
+  # terminal_goal_connection_max_distance allowed below.
+  remove_appended_exact_goal: true
+
+  # Accept the executable planner endpoint only when it is very close to the
+  # exact mission goal before stripping the planner's appended goal.
+  # Must be >= selected planner max_exact_goal_append_distance (0.075 m
+  # for both supplied planner profiles).
+  terminal_goal_connection_max_distance: 0.075
+
+  # Pure Pursuit treats every consecutive pair as connected path geometry.
+  # Reject unexpectedly sparse planner output before a long chord can bypass
+  # the planner's intended interpolated trajectory. With the current planner setup
+  # (output_path_spacing=0.05 m), 0.50 m is a conservative guard.
+  maximum_path_segment_length: 0.50
+
+  # A replan may return while the Husky has continued moving on the previous
+  # path. The manager admits the new path only if the response-time robot pose
+  # can project onto the first 1.0 m of it within 0.50 m lateral deviation.
+  plan_admission_max_path_deviation: 0.50
+  plan_admission_initial_projection_max_s: 1.00
+  # Defensive fallback: if a non-suppressed request (for example an event-driven
+  # Collision Monitor replan) still reports NO_PATH inside terminal_approach_distance,
+  # retain the previous same-goal plan only when the stricter continuity and
+  # swept-corridor checks below pass. The retained path is re-validated only
+  # against the latest authoritative occupancy grid. A failed replan never
+  # refreshes the retained plan's age.
+  # Generic NO_PATH is not proof of the planner same-cell edge case. Retain the old
+  # path only when the robot remains close to its final arc and the remaining
+  # footprint-swept corridor is still clear on the latest manager grid.
+  near_goal_retained_path_max_deviation: 0.15
+  near_goal_retained_path_max_remaining_s: 0.75
+
+  # Reject any planner result whose final pose is not the currently requested
+  # mission goal. Keep these tighter than the controller completion tolerances.
+  plan_goal_match_position_tolerance: 0.01
+  plan_goal_match_yaw_tolerance: 0.02
+
+  # Redundant manager-side collision admission. These dimensions MUST match the
+  # active planner hard footprint / Collision Monitor StopZone.
+  # Out-of-grid is always blocked. Unknown (-1) handling is selectable below.
+  # Disable only when another authoritative manager-side collision snapshot
+  # check replaces this one.
+  enable_grid_path_collision_check: true
+
+  # Disable the pre-publication candidate-path occupancy-grid sweep too.
+  # This must be false when enable_grid_path_collision_check=false,
+  # otherwise the current GlobalPlanManager parameter validation rejects startup.
+  candidate_path_grid_admission_check_enabled: true
+  grid_collision_occupancy_threshold: 50
+
+  # OccupancyGrid unknown-cell policy for manager-side footprint/path checks:
+  #   true  -> unknown (-1) is collision / fail-closed (recommended default)
+  #   false -> unknown (-1) is allowed; only known cells >= threshold are blocked
+  #
+  # NOTE: This parameter only has an effect if the grid reaching the manager
+  # still contains -1 cells. If an upstream adapter already converts -1 to 100,
+  # those cells are indistinguishable from occupied and remain blocked.
+  # Integrated launch also passes this policy to the controller rotation checks.
+  grid_unknown_is_obstacle: false
+  # Bound collision-check interpolation in both SE(2) translation and
+  # rotation. Rotation sampling is required so a footprint corner cannot
+  # sweep through an occupied cell during a turn or in-place rotation.
+  collision_check_max_translation_step: 0.05
+  collision_check_max_rotation_step: 0.05  # rad ~= 2.9 deg
+  # collision_footprint_* supplied by launch from the shared planning profile.
+
+  # The manager does not correlate requests with a particular obstacle snapshot.
+  # The planner is free to plan against its newest subscribed obstacle state. Every
+  # returned path is checked against the manager's latest authoritative grid
+  # immediately before it is published to the controller.
+
+  # Goal completion is owned by Adaptive Pure Pursuit via the explicit topic
+  # above. The final path is retained after successful execution.

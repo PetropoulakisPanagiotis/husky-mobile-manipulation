@@ -1,0 +1,32 @@
+<mujoco model="desk">
+  <compiler angle="radian" />
+  <asset>
+    <mesh name="desk" file="desk/desk.msh" inertia="shell" />
+    <material name="desk" rgba="1 1 1 1">
+      <layer role="rgb" texture="desk_rgb" />
+      <layer role="normal" texture="desk_normal" />
+      <layer role="roughness" texture="desk_roughness" />
+    </material>
+    <texture name="desk_rgb" file="desk/desk_rgb.png" type="2d" />
+    <texture name="desk_normal" file="desk/desk_normal.png" type="2d" />
+    <texture name="desk_roughness" file="desk/desk_roughness.png" type="2d" />
+  </asset>
+  <worldbody>
+    <body name="model">
+      <geom name="desk_visual" type="mesh" mesh="desk" material="desk" contype="0" conaffinity="0" group="1" />
+      <geom name="Box001_collision" type="box" pos="0 0 0.750208" size="0.41625 1.124885 0.0168229" rgba="0 0 0 0" group="3" />
+      <geom name="Box002_collision" type="box" pos="0.331174 -1.05803 0.372493" size="0.0178125 0.0178125 0.3724935" rgba="0 0 0 0" group="3" />
+      <geom name="Box003_collision" type="box" pos="0.331174 1.05803 0.372493" size="0.0178125 0.0178125 0.3724935" rgba="0 0 0 0" group="3" />
+      <geom name="Box004_collision" type="box" pos="-0.331174 1.05803 0.372493" size="0.0178125 0.0178125 0.3724935" rgba="0 0 0 0" group="3" />
+      <geom name="Box005_collision" type="box" pos="-0.331174 -1.05803 0.372493" size="0.0178125 0.0178125 0.3724935" rgba="0 0 0 0" group="3" />
+      <geom name="Box006_collision" type="box" pos="0.000344962 -1.05803 0.485212" size="0.0178125 0.0178125 0.331519" rgba="0 0 0 0" group="3" quat="0.70710548 0 0.70710808 0" />
+      <geom name="Box007_collision" type="box" pos="0.000344962 1.05803 0.485212" size="0.0178125 0.0178125 0.331519" rgba="0 0 0 0" group="3" quat="0.70710548 0 0.70710808 0" />
+      <geom name="Box008_collision" type="box" pos="0 -0.00048697 0.485212" size="0.0178125 0.0178125 1.057545" rgba="0 0 0 0" group="3" quat="0.49999816 -0.5 0.5 0.50000184" />
+      <geom name="Box009_collision" type="box" pos="0.331174 -0.000626326 0.715061" size="0.0178125 0.0178125 1.057405" rgba="0 0 0 0" group="3" quat="0.70710548 -0.70710808 0 0" />
+      <geom name="Box010_collision" type="box" pos="-0.331174 -0.000626326 0.715061" size="0.0178125 0.0178125 1.057405" rgba="0 0 0 0" group="3" quat="0.70710548 -0.70710808 0 0" />
+      <geom name="Box011_collision" type="box" pos="0.0726977 -0.102337 0.768498" size="0.0649385 0.2235955 0.02508995" rgba="0 0 0 0" group="3" quat="0.99904822 0 0.043619406 0" />
+      <geom name="Box012_collision" type="box" pos="-0.222452 -0.0605589 0.979005" size="0.0147588 0.31879 0.235094" rgba="0 0 0 0" group="3" />
+      <geom name="Box013_collision" type="box" pos="0.0989945 0.276996 0.782739" size="0.058297 0.0285398 0.0184485" rgba="0 0 0 0" group="3" quat="0.99619469 0 0 -0.08715578" />
+    </body>
+  </worldbody>
+</mujoco>

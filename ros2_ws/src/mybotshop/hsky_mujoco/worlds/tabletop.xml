@@ -1,0 +1,4 @@
+<mujocoinclude>
+  <include file="ground.xml"/>
+  <include file="fixtures/pick_station.xml"/>
+</mujocoinclude>

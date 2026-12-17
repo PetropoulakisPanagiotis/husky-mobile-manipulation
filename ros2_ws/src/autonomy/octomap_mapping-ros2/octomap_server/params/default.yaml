@@ -1,0 +1,7 @@
+# Optional occupied-voxel expiration (not loaded unless passed explicitly).
+# The example XML launch sets the same parameters using launch arguments.
+octomap_server:
+  ros__parameters:
+    decay.enabled: false
+    decay.timeout_sec: 10.0
+    decay.check_period_sec: 1.0

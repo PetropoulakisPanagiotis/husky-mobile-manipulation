@@ -1,0 +1,43 @@
+# Optional Bash setup for local Husky simulation.
+# Source this file in the checkout, or set HUSKY_ROOT before sourcing a copy.
+_husky_simulation_shell() {
+    local -
+    local root="${HUSKY_ROOT:-}" template
+    if [[ -z "$root" ]]; then
+        template="$(readlink -f -- "${BASH_SOURCE[0]}")" || return 1
+        root="${template%/*}/../.."
+    fi
+    root="$(CDPATH= cd -- "$root" && pwd)" || return 1
+    if [[ ! -f "$root/documentation/scripts/source_repos.sh" ]]; then
+        printf 'Set HUSKY_ROOT to your husky-mobile-manipulation checkout.\n' >&2
+        return 1
+    fi
+    export HUSKY_ROOT="$root"
+    export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-42}"
+    export ROS_LOCALHOST_ONLY="${ROS_LOCALHOST_ONLY:-1}"
+    export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
+
+    # Leave all simulator overlays unloaded so this terminal can build them.
+    if [[ -f /opt/ros/humble/setup.bash ]]; then
+        set +u
+        source /opt/ros/humble/setup.bash
+    fi
+}
+_husky_simulation_shell || { unset -f _husky_simulation_shell; return 1; }
+unset -f _husky_simulation_shell
+
+husky_source() {
+    source "$HUSKY_ROOT/documentation/scripts/source_repos.sh" "$@"
+}
+
+# In each fresh runtime terminal, select the build made by script 04.
+# husky_source --backend gazebo
+# husky_source --backend mujoco
+# husky_source --backend all --with-navigation
+# Use --with-mola when building navigation manually.
+
+nvidia-run() {
+    env __NV_PRIME_RENDER_OFFLOAD=1 \
+        __GLX_VENDOR_LIBRARY_NAME=nvidia \
+        __VK_LAYER_NV_optimus=NVIDIA_only "$@"
+}

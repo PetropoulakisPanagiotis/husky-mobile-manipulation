@@ -1,0 +1,8 @@
+<mujocoinclude>
+  <config key="resolution" value="1081 1"/>
+  <config key="azimuth_range" value="-2.356194490192345 2.356194490192345"/>
+  <config key="elevation_range" value="0 0"/>
+  <config key="min_range" value="0.06"/>
+  <config key="max_range" value="20"/>
+  <config key="update_rate" value="40"/>
+</mujocoinclude>

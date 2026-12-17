@@ -1,0 +1,83 @@
+# Canonical defaults for fortress_united.launch.py.
+#
+# Every key mirrors a top-level launch argument. Command-line values still
+# override these defaults, for example:
+#   ros2 launch hsky_gazebo fortress_united.launch.py use_wrist_camera:=true
+#
+# Portable file references use package:// URIs and are resolved by the launch
+# file before they are passed to Xacro or ROS nodes.
+
+# ROS runtime
+namespace: /husky
+use_sim_time: true
+
+# Gazebo runtime
+world: cafe.sdf
+auto_start: true
+headless: false
+render_engine: ogre2
+
+# Robot spawn pose
+x: 0.0
+y: 0.0
+z: 0.5
+yaw: 0.0
+
+# Robot description and optional components
+use_control: true
+use_manipulator: true  # false removes arm, gripper and wrist camera from the model
+use_manipulator_control: false  # navigation: physically frozen arm/gripper
+manipulator_inertial_profile: inherit  # inherit, physical, or lightweight (1e-4 physical arm inertials)
+frozen_pose_file: package://hsky_description/config/manipulator/frozen_pose.yaml
+arm_joint_state_source: auto
+use_imu: true
+use_hokuyo: true
+use_ouster: true
+use_ouster_imu: true
+use_wrist_camera: true
+use_basket_camera: true  # Streams when the front storage box is fitted.
+use_wheel_contacts: false
+use_wheel_slip: false  # native contacts; true enables the previous empirical WheelSlip model
+top_accessory: basket_lid
+front_storage_box_divider: true
+
+use_hokuyo_self_filter: true
+hokuyo_self_filter_config: package://hsky_self_filtering_ros/config/hokuyo_sim.yaml
+use_ouster_self_filter: true
+ouster_self_filter_config: package://hsky_self_filtering_ros/config/ouster_sim.yaml
+
+# Final Ouster+Hokuyo obstacle cloud for local navigation.
+use_lidar_fusion: true
+lidar_fusion_config: package://hsky_lidar_fusion/config/fusion.yaml
+post_fusion_cleanup_config: package://hsky_obstacle_filtering/config/pointcloud_obstacle_filter.yaml
+obstacle_cloud_topic: ""
+use_robot_envelope: true
+robot_envelope_config: package://hsky_robot_envelope/config/robot_envelope.yaml
+
+# URDF and ros2_control inputs
+description_file: package://hsky_description/urdf/hsky_unified.urdf.xacro
+xarm_kinematics_file: package://hsky_description/urdf/config/xarm6/kinematics/default.yaml
+# Select movable joints when arm control is enabled; a file URI overrides this.
+xarm_dynamics_file: auto
+controllers_config: package://hsky_description/urdf/config/controllers/calibrated_gazebo.yaml
+
+# Runtime actions
+use_rviz: true
+inertial_profile: lightweight  # physical restores arm and accessory inertias
+use_center_of_mass: false
+center_of_mass_mode: auto
+center_of_mass_config: auto
+initial_pose: none
+initialize_gripper: true
+
+# Command arbitration / teleop
+use_twist_mux: true
+twist_mux_config: package://hsky_description/config/teleop/twist_mux.yaml
+
+# Local odometry selection
+# Gazebo ground_truth is SIM-only; EKF uses simulation-specific tuning.
+odom_mode: ground_truth
+local_ekf_config: package://hsky_gazebo/config/localization/ekf_local_odom.yaml
+
+# Canonical odometry output for both ground-truth and EKF modes.
+local_odom_topic: localization/odometry

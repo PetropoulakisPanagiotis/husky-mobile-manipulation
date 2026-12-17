@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<library path="src">
+  <class name="hsky_vlm_rqt/HskyVLMRqtPlugin"
+         type="hsky_vlm_rqt.plugin.HskyVLMRqtPlugin"
+         base_class_type="rqt_gui_py::Plugin">
+    <description>Send a text prompt to the HSKY DescribeImage service and view the captured image and VLM answer.</description>
+    <qtgui>
+      <group>
+        <label>HSKY Robotics</label>
+        <statustip>Husky inspection tools</statustip>
+      </group>
+      <label>VLM Inspection</label>
+      <statustip>Request a one-shot camera inspection with a prompt.</statustip>
+    </qtgui>
+  </class>
+</library>

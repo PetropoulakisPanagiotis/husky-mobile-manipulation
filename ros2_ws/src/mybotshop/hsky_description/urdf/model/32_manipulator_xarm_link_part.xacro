@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:macro name="common_link_inertial" params="link_inertial_params origin_rpy:='0 0 0' mass_scale:=1.0">
+    <inertial>
+      <origin
+        xyz="${link_inertial_params['origin']['x']} ${link_inertial_params['origin']['y']} ${link_inertial_params['origin']['z']}"
+        rpy="${origin_rpy}" />
+      <mass value="${link_inertial_params['mass'] * mass_scale}" />
+      <inertia
+        ixx="${link_inertial_params['inertia']['ixx'] * mass_scale}"
+        ixy="${link_inertial_params['inertia']['ixy'] * mass_scale}"
+        ixz="${link_inertial_params['inertia']['ixz'] * mass_scale}"
+        iyy="${link_inertial_params['inertia']['iyy'] * mass_scale}"
+        iyz="${link_inertial_params['inertia']['iyz'] * mass_scale}"
+        izz="${link_inertial_params['inertia']['izz'] * mass_scale}" />
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="common_link_mesh" params="mesh_filename use_mesh_path:=true">
+    <xacro:if value="${use_mesh_path}">
+      <mesh filename="${mesh_path}/${mesh_filename}"/>
+    </xacro:if>
+    <xacro:unless value="${use_mesh_path}">
+      <mesh filename="${mesh_filename}"/>
+    </xacro:unless>
+  </xacro:macro>
+
+  <xacro:macro name="common_link_visual" params="mesh_filename add_mesh_suffix:=true material_name:='White' origin_xyz:='0 0 0' origin_rpy:='0 0 0' other_mesh_suffix:=''">
+    <visual>
+      <geometry>
+        <xacro:if value="${add_mesh_suffix}">
+          <mesh filename="${mesh_path}/${mesh_filename}.${mesh_suffix}"/>
+        </xacro:if>
+        <xacro:unless value="${add_mesh_suffix}">
+          <xacro:if value="${other_mesh_suffix != ''}">
+            <mesh filename="${mesh_path}/${mesh_filename}.${other_mesh_suffix}"/>
+          </xacro:if>
+          <xacro:unless value="${other_mesh_suffix != ''}">
+            <mesh filename="${mesh_path}/${mesh_filename}"/>
+          </xacro:unless>
+        </xacro:unless>
+      </geometry>
+      <origin xyz="${origin_xyz}" rpy="${origin_rpy}"/>
+      <material name="${material_name}" />
+    </visual>
+  </xacro:macro>
+
+  <xacro:macro name="common_link_collision" params="mesh_filename add_mesh_suffix:=true origin_xyz:='0 0 0' origin_rpy:='0 0 0' other_mesh_suffix:=''">
+    <collision>
+      <geometry>
+        <xacro:if value="${add_mesh_suffix}">
+          <mesh filename="${mesh_path}/${mesh_filename}.${mesh_suffix}"/>
+        </xacro:if>
+        <xacro:unless value="${add_mesh_suffix}">
+          <xacro:if value="${other_mesh_suffix != ''}">
+            <mesh filename="${mesh_path}/${mesh_filename}.${other_mesh_suffix}"/>
+          </xacro:if>
+          <xacro:unless value="${other_mesh_suffix != ''}">
+            <mesh filename="${mesh_path}/${mesh_filename}"/>
+          </xacro:unless>
+        </xacro:unless>
+      </geometry>
+      <origin xyz="${origin_xyz}" rpy="${origin_rpy}"/>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="common_joint_origin" params="joint_kinematic_params">
+    <origin xyz="${joint_kinematic_params['x']} ${joint_kinematic_params['y']} ${joint_kinematic_params['z']}" rpy="${joint_kinematic_params['roll']} ${joint_kinematic_params['pitch']} ${joint_kinematic_params['yaw']}" />
+  </xacro:macro>
+
+</robot>

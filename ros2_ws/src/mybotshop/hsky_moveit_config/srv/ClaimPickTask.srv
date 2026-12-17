@@ -1,0 +1,12 @@
+# A CLI keeps its session publisher alive until all motion and cleanup have finished.
+string SESSION_PREFIX=pick_sessions/s
+# Allow ROS discovery to replace dead participants (Humble defaults are 10–20 s).
+uint8 DISCOVERY_WINDOW_S=25
+string session
+bool release
+---
+uint8 GRANTED=0
+uint8 BUSY=1
+uint8 DISCOVERING=2
+uint8 RELEASED=3
+uint8 status

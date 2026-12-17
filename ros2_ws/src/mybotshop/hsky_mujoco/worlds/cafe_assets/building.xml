@@ -1,0 +1,173 @@
+<mujoco model="building">
+  <compiler angle="radian" />
+  <asset>
+    <mesh name="material_27" file="building/material_27.msh" inertia="shell" />
+    <material name="material_27" rgba="0.66666669 0.59215689 0.45490199 1" specular="0.1" />
+    <mesh name="material_25" file="building/material_25.msh" inertia="shell" />
+    <material name="material_25" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_25_rgb" />
+    </material>
+    <texture name="material_25_rgb" file="building/material_25_rgb.png" type="2d" />
+    <mesh name="material_22" file="building/material_22.msh" inertia="shell" />
+    <material name="material_22" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_22_rgb" />
+    </material>
+    <texture name="material_22_rgb" file="building/material_22_rgb.png" type="2d" />
+    <mesh name="material_11" file="building/material_11.msh" inertia="shell" />
+    <material name="material_11" rgba="1 1 0.89019609 1" specular="0.1" />
+    <mesh name="material_33" file="building/material_33.msh" inertia="shell" />
+    <material name="material_33" rgba="0.3921569 0.58039218 0.92941183 0.50196075" specular="0.1" />
+    <mesh name="material_24" file="building/material_24.msh" inertia="shell" />
+    <material name="material_24" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_24_rgb" />
+    </material>
+    <texture name="material_24_rgb" file="building/material_24_rgb.png" type="2d" />
+    <mesh name="material_21" file="building/material_21.msh" inertia="shell" />
+    <material name="material_21" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_21_rgb" />
+    </material>
+    <texture name="material_21_rgb" file="building/material_21_rgb.png" type="2d" />
+    <mesh name="material_30" file="building/material_30.msh" inertia="shell" />
+    <material name="material_30" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_30_rgb" />
+    </material>
+    <texture name="material_30_rgb" file="building/material_30_rgb.png" type="2d" />
+    <mesh name="material_31" file="building/material_31.msh" inertia="shell" />
+    <material name="material_31" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_31_rgb" />
+    </material>
+    <texture name="material_31_rgb" file="building/material_31_rgb.png" type="2d" />
+    <mesh name="material_2" file="building/material_2.msh" inertia="shell" />
+    <material name="material_2" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_2_rgb" />
+    </material>
+    <texture name="material_2_rgb" file="building/material_2_rgb.png" type="2d" />
+    <mesh name="material_3" file="building/material_3.msh" inertia="shell" />
+    <material name="material_3" rgba="1 0.3921569 0.1921569 1" specular="0.1" />
+    <mesh name="material_37" file="building/material_37.msh" inertia="shell" />
+    <material name="material_37" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_37_rgb" />
+    </material>
+    <texture name="material_37_rgb" file="building/material_37_rgb.png" type="2d" />
+    <mesh name="material_5" file="building/material_5.msh" inertia="shell" />
+    <material name="material_5" rgba="0.1176471 0.1176471 0.1176471 1" specular="0.1" />
+    <mesh name="material_0" file="building/material_0.msh" inertia="shell" />
+    <material name="material_0" rgba="0.32941181 0.32941181 0.32941181 1" specular="0.1" />
+    <mesh name="material_6" file="building/material_6.msh" inertia="shell" />
+    <material name="material_6" rgba="1 0 0 1" specular="0.1" />
+    <mesh name="material_7" file="building/material_7.msh" inertia="shell" />
+    <material name="material_7" rgba="0.01960784 0.01176471 0.0039215689 1" specular="0.1" />
+    <mesh name="material_8" file="building/material_8.msh" inertia="shell" />
+    <material name="material_8" rgba="1 0.2431373 0 1" specular="0.1" />
+    <mesh name="material_9" file="building/material_9.msh" inertia="shell" />
+    <material name="material_9" rgba="0.50196081 0.50196081 0.50196081 0.50196075" specular="0.1" />
+    <mesh name="material_10" file="building/material_10.msh" inertia="shell" />
+    <material name="material_10" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_10_rgb" />
+    </material>
+    <texture name="material_10_rgb" file="building/material_10_rgb.png" type="2d" />
+    <mesh name="material_1" file="building/material_1.msh" inertia="shell" />
+    <material name="material_1" rgba="1 1 1 1" specular="0.1" />
+    <mesh name="material_34" file="building/material_34.msh" inertia="shell" />
+    <material name="material_34" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_34_rgb" />
+    </material>
+    <texture name="material_34_rgb" file="building/material_34_rgb.png" type="2d" />
+    <mesh name="material_28" file="building/material_28.msh" inertia="shell" />
+    <material name="material_28" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_28_rgb" />
+    </material>
+    <texture name="material_28_rgb" file="building/material_28_rgb.png" type="2d" />
+    <mesh name="material_19" file="building/material_19.msh" inertia="shell" />
+    <material name="material_19" rgba="0.87843138 0.87843138 0.78039223 1" specular="0.1" />
+    <mesh name="material_32" file="building/material_32.msh" inertia="shell" />
+    <material name="material_32" rgba="0.80000001 0.75294119 0.63921571 1" specular="0.1" />
+    <mesh name="material_16" file="building/material_16.msh" inertia="shell" />
+    <material name="material_16" rgba="0.66274512 0.66274512 0.66274512 1" specular="0.1" />
+    <mesh name="material_26" file="building/material_26.msh" inertia="shell" />
+    <material name="material_26" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_26_rgb" />
+    </material>
+    <texture name="material_26_rgb" file="building/material_26_rgb.png" type="2d" />
+    <mesh name="material_17" file="building/material_17.msh" inertia="shell" />
+    <material name="material_17" rgba="0.1294118 0.1294118 0.1294118 1" specular="0.1" />
+    <mesh name="material_20" file="building/material_20.msh" inertia="shell" />
+    <material name="material_20" rgba="0.40000001 0.21568631 0.1529412 1" specular="0.1" />
+    <mesh name="material_29" file="building/material_29.msh" inertia="shell" />
+    <material name="material_29" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_29_rgb" />
+    </material>
+    <texture name="material_29_rgb" file="building/material_29_rgb.png" type="2d" />
+    <mesh name="material_35" file="building/material_35.msh" inertia="shell" />
+    <material name="material_35" rgba="1 1 1 0.5" specular="0.1">
+      <layer role="rgb" texture="material_35_rgb" />
+    </material>
+    <texture name="material_35_rgb" file="building/material_35_rgb.png" type="2d" />
+    <mesh name="material_18" file="building/material_18.msh" inertia="shell" />
+    <material name="material_18" rgba="0.4039216 0.4039216 0.4039216 1" specular="0.1" />
+    <mesh name="material_13" file="building/material_13.msh" inertia="shell" />
+    <material name="material_13" rgba="0.74117649 0.71764708 0.41568631 1" specular="0.1" />
+    <mesh name="material" file="building/material.msh" inertia="shell" />
+    <material name="material" rgba="1 1 1 1" specular="0.1" />
+    <mesh name="material_23" file="building/material_23.msh" inertia="shell" />
+    <material name="material_23" rgba="1 1 1 1" specular="0.1">
+      <layer role="rgb" texture="material_23_rgb" />
+    </material>
+    <texture name="material_23_rgb" file="building/material_23_rgb.png" type="2d" />
+    <mesh name="material_14" file="building/material_14.msh" inertia="shell" />
+    <material name="material_14" rgba="0.7764706 0.7764706 0.7764706 1" specular="0.1" />
+    <mesh name="glass" file="building/glass.msh" inertia="shell" />
+    <material name="glass" rgba="0.3921569 0.58431369 0.92941183 0.50196075" specular="0.1" />
+  </asset>
+  <worldbody>
+    <body name="model">
+      <geom name="material_27_visual" type="mesh" mesh="material_27" material="material_27" contype="0" conaffinity="0" group="1" />
+      <geom name="material_25_visual" type="mesh" mesh="material_25" material="material_25" contype="0" conaffinity="0" group="1" />
+      <geom name="material_22_visual" type="mesh" mesh="material_22" material="material_22" contype="0" conaffinity="0" group="1" />
+      <geom name="material_11_visual" type="mesh" mesh="material_11" material="material_11" contype="0" conaffinity="0" group="1" />
+      <geom name="material_33_visual" type="mesh" mesh="material_33" material="material_33" contype="0" conaffinity="0" group="1" />
+      <geom name="material_24_visual" type="mesh" mesh="material_24" material="material_24" contype="0" conaffinity="0" group="1" />
+      <geom name="material_21_visual" type="mesh" mesh="material_21" material="material_21" contype="0" conaffinity="0" group="1" />
+      <geom name="material_30_visual" type="mesh" mesh="material_30" material="material_30" contype="0" conaffinity="0" group="1" />
+      <geom name="material_31_visual" type="mesh" mesh="material_31" material="material_31" contype="0" conaffinity="0" group="1" />
+      <geom name="material_2_visual" type="mesh" mesh="material_2" material="material_2" contype="0" conaffinity="0" group="1" />
+      <geom name="material_3_visual" type="mesh" mesh="material_3" material="material_3" contype="0" conaffinity="0" group="1" />
+      <geom name="material_37_visual" type="mesh" mesh="material_37" material="material_37" contype="0" conaffinity="0" group="1" />
+      <geom name="material_5_visual" type="mesh" mesh="material_5" material="material_5" contype="0" conaffinity="0" group="1" />
+      <geom name="material_0_visual" type="mesh" mesh="material_0" material="material_0" contype="0" conaffinity="0" group="1" />
+      <geom name="material_6_visual" type="mesh" mesh="material_6" material="material_6" contype="0" conaffinity="0" group="1" />
+      <geom name="material_7_visual" type="mesh" mesh="material_7" material="material_7" contype="0" conaffinity="0" group="1" />
+      <geom name="material_8_visual" type="mesh" mesh="material_8" material="material_8" contype="0" conaffinity="0" group="1" />
+      <geom name="material_9_visual" type="mesh" mesh="material_9" material="material_9" contype="0" conaffinity="0" group="1" />
+      <geom name="material_10_visual" type="mesh" mesh="material_10" material="material_10" contype="0" conaffinity="0" group="1" />
+      <geom name="material_1_visual" type="mesh" mesh="material_1" material="material_1" contype="0" conaffinity="0" group="1" />
+      <geom name="material_34_visual" type="mesh" mesh="material_34" material="material_34" contype="0" conaffinity="0" group="1" />
+      <geom name="material_28_visual" type="mesh" mesh="material_28" material="material_28" contype="0" conaffinity="0" group="1" />
+      <geom name="material_19_visual" type="mesh" mesh="material_19" material="material_19" contype="0" conaffinity="0" group="1" />
+      <geom name="material_32_visual" type="mesh" mesh="material_32" material="material_32" contype="0" conaffinity="0" group="1" />
+      <geom name="material_16_visual" type="mesh" mesh="material_16" material="material_16" contype="0" conaffinity="0" group="1" />
+      <geom name="material_26_visual" type="mesh" mesh="material_26" material="material_26" contype="0" conaffinity="0" group="1" />
+      <geom name="material_17_visual" type="mesh" mesh="material_17" material="material_17" contype="0" conaffinity="0" group="1" />
+      <geom name="material_20_visual" type="mesh" mesh="material_20" material="material_20" contype="0" conaffinity="0" group="1" />
+      <geom name="material_29_visual" type="mesh" mesh="material_29" material="material_29" contype="0" conaffinity="0" group="1" />
+      <geom name="material_35_visual" type="mesh" mesh="material_35" material="material_35" contype="0" conaffinity="0" group="1" />
+      <geom name="material_18_visual" type="mesh" mesh="material_18" material="material_18" contype="0" conaffinity="0" group="1" />
+      <geom name="material_13_visual" type="mesh" mesh="material_13" material="material_13" contype="0" conaffinity="0" group="1" />
+      <geom name="material_visual" type="mesh" mesh="material" material="material" contype="0" conaffinity="0" group="1" />
+      <geom name="material_23_visual" type="mesh" mesh="material_23" material="material_23" contype="0" conaffinity="0" group="1" />
+      <geom name="material_14_visual" type="mesh" mesh="material_14" material="material_14" contype="0" conaffinity="0" group="1" />
+      <geom name="glass_visual" type="mesh" mesh="glass" material="glass" contype="0" conaffinity="0" group="1" />
+      <geom name="main_floor_collision" type="box" pos="-0.4 -0.75 0.0948" size="4.69 11.315 0.095"
+            condim="3" priority="1" friction="1 0.005 0.0001" rgba="0 0 0 0" group="3" />
+      <geom name="wall_1_collision" type="box" pos="-5.03 0.53 1.415" size="0.06 11.58 1.415" rgba="0 0 0 0" group="3" />
+      <geom name="wall_2_collision" type="box" pos="4.24 -0.31 1.415" size="0.06 10.74 1.415" rgba="0 0 0 0" group="3" />
+      <geom name="wall_3_collision" type="box" pos="-1.48 7.43 1.415" size="3.6 0.06 1.415" rgba="0 0 0 0" group="3" />
+      <geom name="wall_4_collision" type="box" pos="2.09 8.9 1.435" size="0.06 1.525 1.435" rgba="0 0 0 0" group="3" />
+      <geom name="wall_5_collision" type="box" pos="3.155 10.4 1.435" size="1.065 0.06 1.435" rgba="0 0 0 0" group="3" />
+      <geom name="wall_6_collision" type="box" pos="0.615 -10.98 1.415" size="3.68 0.075 1.415" rgba="0 0 0 0" group="3" />
+      <geom name="wall_7_collision" type="box" pos="-4.62 -10.98 1.415" size="0.465 0.075 1.415" rgba="0 0 0 0" group="3" />
+      <geom name="wall_8_collision" type="box" pos="-3.61 -10.98 2.69" size="0.545 0.075 0.14" rgba="0 0 0 0" group="3" />
+      <geom name="coke_collision" type="box" pos="-4.385 0.26 0.95" size="0.515 0.515 0.76" rgba="0 0 0 0" group="3" />
+    </body>
+  </worldbody>
+</mujoco>

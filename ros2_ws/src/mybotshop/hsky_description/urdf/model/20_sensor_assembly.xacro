@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:property name="M_PI" value="3.1415926535897931" />
+  <xacro:property name="sensor_mass_scale" value="${hsky_accessory_mass_scale}" />
+  <!-- Rev7 OS0 sensor-frame height above the included Baseplate Mount bottom. -->
+  <xacro:property name="ouster_sensor_origin_z" value="0.0225" />
+
+  <!-- IMU -->
+  <xacro:macro name="hsky_imu" params="name xyz rpy parent">
+    <joint name="${name}_joint" type="fixed">
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+    </joint>
+    <link name="${name}_link"/>
+  </xacro:macro>
+
+  <!-- hokuyo -->
+  <xacro:macro name="hsky_hokuyo" params="name xyz rpy parent">
+    <joint name="${name}_joint" type="fixed">
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+    </joint>
+
+    <link name="${name}_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/sensors/hokuyo-ust-10lx.stl" scale="0.01 0.01 0.01"/>
+        </geometry>
+        <material name="dark_gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0.035" rpy="0 0 0"/>
+
+        <geometry>
+          <box size="0.050 0.050 0.070"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <!-- Hokuyo UST-10LX body, kg. Origin near center of collision box. -->
+        <origin xyz="0 0 0.035" rpy="0 0 0"/>
+        <mass value="${0.130 * sensor_mass_scale}"/>
+        <inertia
+          ixx="${0.00008 * sensor_mass_scale}" ixy="0" ixz="0"
+          iyy="${0.00008 * sensor_mass_scale}" iyz="0"
+          izz="${(0.130 * (0.05**2 + 0.05**2) / 12.0) * sensor_mass_scale}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <!-- ouster -->
+  <xacro:macro name="hsky_ouster" params="name xyz rpy parent">
+    <joint name="${name}_joint" type="fixed">
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+    </joint>
+
+    <link name="${name}_link">
+      <visual>
+        <!-- Proxy origin at baseplate bottom. Rotate connector +Y to sensor -X. -->
+        <origin xyz="0 0 ${-ouster_sensor_origin_z}" rpy="0 0 ${M_PI / 2}"/>
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/sensors/ouster_os0.stl"/>
+        </geometry>
+        <material name="dark_gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${0.06 - ouster_sensor_origin_z}" rpy="0 0 ${M_PI / 2}" />
+        <geometry>
+          <box size="0.13 0.13 0.12"/> <!-- LiDAR base is 0.11 x 0.11; height also includes the cage. -->
+        </geometry>
+      </collision>
+      <inertial>
+        <!-- Ouster OS0 Rev7 approximation, kg. Use measured value if possible. -->
+        <!-- Collision box is 0.13 x 0.13 x 0.12, centered at z=0.06. -->
+        <origin xyz="0 0 ${0.06 - ouster_sensor_origin_z}" rpy="0 0 ${M_PI / 2}"/>
+        <mass value="${0.500 * sensor_mass_scale}"/>
+        <inertia
+          ixx="${0.00105 * sensor_mass_scale}" ixy="0" ixz="0"
+          iyy="${0.00105 * sensor_mass_scale}" iyz="0"
+          izz="${0.00141 * sensor_mass_scale}"/>
+      </inertial>
+
+    </link>
+
+  </xacro:macro>
+
+  <!-- Called by hsky_unified.urdf.xacro -->
+  <!-- Model assembly -->
+  <xacro:macro name="hsky_sensor_model" params="use_ouster use_ouster_imu">
+    <!-- ouster_link is the Ouster sensor frame (housing-bottom center).
+         The compensating local model rotation in hsky_ouster keeps visual,
+         collision and inertial poses unchanged in space. -->
+    <xacro:hsky_ouster
+      name="ouster"
+      xyz="0 0 ${ouster_sensor_origin_z}"
+      rpy="0 0 ${M_PI}"
+      parent="ouster_mount_link" />
+
+    <!-- OS0 measurement frames shared by both simulators. -->
+    <xacro:if value="${use_ouster}">
+      <joint name="ouster_to_os_lidar_joint" type="fixed">
+        <origin xyz="0 0 0.038195" rpy="0 0 ${M_PI}"/>
+        <parent link="ouster_link"/>
+        <child link="os_lidar"/>
+      </joint>
+      <link name="os_lidar"/>
+
+      <xacro:if value="${use_ouster_imu}">
+        <joint name="ouster_to_os_imu_joint" type="fixed">
+          <origin xyz="-0.002441 -0.009725 0.007533" rpy="0 0 0"/>
+          <parent link="ouster_link"/>
+          <child link="os_imu"/>
+        </joint>
+        <link name="os_imu"/>
+      </xacro:if>
+    </xacro:if>
+
+    <!-- The chassis IMU uses the composed ouster_link -> os_lidar -> IMU
+         transform so it remains present when the laser is disabled. -->
+
+    <!--
+    PhidgetSpatial Precision 3/3/3 (MOT0110_0).
+
+    base_imu_link is the calibrated ROS IMU reference frame.
+
+    The manufacturer specifies the sensor X/Y/Z measurement axes,
+    but the exact internal MEMS sensing-origin position within the
+    enclosure is not specified in the available documentation.
+
+    The visual mesh is therefore centered on base_imu_link for
+    representation only. Do not infer the physical MEMS origin
+    from the visual mesh placement.
+    -->
+    <joint name="base_imu_joint" type="fixed">
+      <origin
+        xyz="-0.275549334 0.266172250 -0.875070208"
+        rpy="-1.587577892 0.000890494 -1.573839906"/>
+      <parent link="ouster_link"/>
+      <child link="base_imu_link"/>
+    </joint>
+    <!-- Visual housing only, with no collision or mass contribution. -->
+    <link name="base_imu_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 ${M_PI} ${M_PI}"/>
+        <geometry>
+          <mesh
+            filename="package://hsky_description/meshes/accessories/sensors/phidget_spatial_precision_mot0110.stl"
+            scale="0.001 0.001 0.001"/>
+        </geometry>
+      </visual>
+    </link>
+
+    <xacro:hsky_hokuyo name="front_hokuyo" xyz="0.048945 0.0 -0.04195" rpy="-${M_PI/2} 0 0" parent="hokuyo_mount_link" />
+  </xacro:macro>
+</robot>

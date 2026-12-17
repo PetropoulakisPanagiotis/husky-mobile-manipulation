@@ -1,0 +1,228 @@
+# Top-level navigation_demo bringup.
+#
+# auto selects direct in simulation. Full mode needs a live obstacle cloud.
+#
+# Modes:
+#   direct:
+#     Navigation controller -> navigation_controller/cmd_vel
+#     Collision Monitor and safety release limiter are not launched.
+#
+#   limiter:
+#     Navigation controller -> raw cmd_vel -> safety release limiter -> final cmd_vel
+#     Use this when you want one-sided release smoothing but no Collision Monitor.
+#
+#   full:
+#     Navigation controller -> raw cmd_vel -> Collision Monitor
+#       -> safety release limiter -> final cmd_vel
+#     Verify the collision PointCloud2 source before enabling the controller.
+#
+# The final autonomous command topic intentionally stays the same in all three
+# modes. That means the robot command arbiter / twist_mux does not need to be
+# rewired when you switch safety modes.
+
+bringup:
+  mode: sim
+  # Select simulator-specific MOLA defaults only in mode=sim.
+  sim_backend: gazebo  # gazebo | mujoco
+
+  # single: keep all subsystem logs in this terminal.
+  # separate: open MOLA, the selected planner, and Controller + Safety in separate windows.
+  # Shared OctoMap, conservative grid, GlobalPlanManager,
+  # and the common navigation RViz remain owned by this top-level bringup.
+  # Use single for SSH/headless operation.
+  terminal_mode: single
+  namespace: husky
+  use_namespace: true
+  use_namespaced_tf: true
+
+  # auto uses the simulator clock in mode=sim.
+  use_sim_time: auto
+
+  # --------------------------------------------------------------------------
+  # START OPTIONS
+  # --------------------------------------------------------------------------
+  # These switches control whether each navigation subsystem is launched.
+  #
+  # Useful presets:
+  #
+  # Normal navigation:
+  #   mola: true
+  #   shared_map: true
+  #   global_plan_manager: true
+  #   planner: true
+  #   controller: true
+  #
+  # Plan-only / controller-free:
+  #   mola: true
+  #   shared_map: true
+  #   global_plan_manager: true
+  #   planner: true
+  #   controller: false
+  #
+  # Map/localization only:
+  #   mola: true
+  #   shared_map: true
+  #   global_plan_manager: false
+  #   planner: false
+  #   controller: false
+  #
+  # IMPORTANT dependencies enforced by navigation_bringup.launch.py:
+  # - planner=true requires shared_map=true.
+  # - planner=true requires global_plan_manager=true.
+  # - controller=false means controller + Collision Monitor +
+  #   safety release limiter are NOT launched at all.
+  #
+  # Runtime override currently available for the controller:
+  #   start_controller:=true|false
+  start:
+    mola: true
+    shared_map: true
+    global_plan_manager: true
+    planner: true
+
+    # Process-level controller switch.
+    # true:
+    #   launch the selected tracking backend and the configured safety chain.
+    # false:
+    #   launch no navigation controller, Collision Monitor, or release limiter.
+    controller: true
+    
+  # Startup-only planner selection. Only one backend is started.
+  # Override temporarily with planner_backend:=state_lattice on the launch command.
+  planner:
+    backend: simple_astar  # simple_astar | state_lattice
+
+  # The platform supplies one filtered LiDAR topic to both MOLA and OctoMap.
+  # Shared planner grid, consumed by the selected planner and manager:
+  # Ouster -> OctoMap -> conservative_occupancy_grid -> planner/manager.
+  shared_map:
+    input_cloud_topic: sensors/lidar/ouster/points_downsampled
+    # The OctoMap publisher and conservative grid subscriber share this topic.
+    raw_grid_topic: navigation/octomap/projected_map_raw
+    planner_grid_topic: navigation/octomap/projected_map
+
+    # Shared LIVE OctoMap unknown-cell policy.
+    # This is the single authority for the planner grid produced from
+    # navigation/octomap/projected_map_raw:
+    #   true  -> unknown (-1) becomes occupied (100), fail-closed.
+    #   false -> unknown (-1) becomes free (0), useful for controlled testing.
+    #
+    # auto maps unknown to free in simulation. Select true to block those cells.
+    # Planners cannot recover unknowns converted to free.
+    conservative_grid:
+      enabled: true
+      publish_rate_hz: 2.0
+      unknown_is_obstacle: auto
+      max_grid_cells: 4000000
+    
+  # Optional lightweight terminal diagnostics.
+  monitoring:
+    topic_rate_monitor:
+      # false by default. Set true to run hsky_self_filtering_ros/topic_rate_monitor.py.
+      enabled: false
+
+      # Relative paths resolve under hsky_self_filtering_ros/config/.
+      config: tools/topic_rate_monitor.yaml
+
+  # Controller activation state, used ONLY when
+  # start.controller=true.
+  #
+  # This is a motion gate, NOT a process-launch gate:
+  #   false -> selected controller is launched but starts disabled.
+  #   true  -> selected controller is launched and starts enabled.
+  #
+  # Leave execution disabled while inspecting the simulated scene.
+  # To omit the controller process entirely, use:
+  #   start.controller: false
+  # or launch with:
+  #   start_controller:=false
+  controller:
+    # adaptive_pure_pursuit | nonlinear_pose; independent of planner_backend.
+    backend: adaptive_pure_pursuit
+    enabled_at_startup: false
+
+  safety:
+    # auto | direct | limiter | full
+    mode: auto
+
+    # Intermediate topics are used only in limiter/full modes.
+    raw_cmd_vel_topic: navigation_controller/cmd_vel_raw
+    collision_filtered_cmd_vel_topic: navigation_controller/cmd_vel_collision_filtered
+
+    # Stable output consumed by the robot's command arbiter / twist_mux.
+    # The selected controller YAML cmd_vel_topic must resolve to this same topic
+    # so direct/full mode switches never change downstream ownership.
+    final_cmd_vel_topic: navigation_controller/cmd_vel
+
+    # Used only in full mode. This must be a live, filtered PointCloud2 source
+    # suitable for immediate collision checking.
+    # Empty follows the output selected in the Obstacle Filter YAML. Use the
+    # same obstacle_cloud_topic or post_fusion_cleanup_config as the platform.
+    collision_monitor_pointcloud_topic: ""
+    # Empty uses a custom Monitor YAML override or the shared Envelope topic.
+    collision_monitor_footprint_topic: ""
+
+  configs:
+    # Relative to hsky_robot_envelope/config/. Use the platform envelope for custom installations.
+    robot_envelope: robot_envelope.yaml
+
+    # Relative paths are resolved under navigation_demo/config/.
+    # auto selects mola_config_mujoco.yaml only for sim_backend=mujoco.
+    # An explicit filename or package:// path overrides the backend default.
+    mola: auto
+
+    # Shared infrastructure.
+    octomap: octomap_config.yaml
+
+    # GlobalPlanManager is now launched by navigation_bringup.launch.py.
+    # Only the 'global_plan_manager:' mapping is read from this file.
+    # Keep this pointed at your current tuned manager configuration.
+    global_plan_manager: global_plan_manager.yaml
+
+    # Planner config filenames resolve in each planner's own package share/config/.
+    simple_astar: simple_astar.yaml
+    state_lattice: state_lattice.yaml
+
+    adaptive_pure_pursuit: adaptive_pure_pursuit_safe.yaml
+    nonlinear_pose_tracker: nonlinear_pose_tracker.yaml
+    collision_monitor: collision_monitor.yaml
+    safety_release_limiter: safety_release_limiter.yaml
+    
+  # Optional shared overrides. Goal/Path/Plan normally come from the
+  # GlobalPlanManager YAML. Start/Stop normally come from the controller YAML.
+  # The selected names also reach their consumers, including RViz and the recorder.
+  interfaces: {}
+  #  goal_topic: navigation/goal_pose
+  #  global_path_topic: navigation/global_path
+  #  global_plan_topic: navigation/global_plan
+  #  start_service: navigation_controller/start
+  #  stop_service: navigation_controller/stop
+
+  visualization:
+    # ------------------------------------------------------------------------
+    # VISUALIZATION START OPTIONS
+    # ------------------------------------------------------------------------
+    # MOLA's own RViz stays off so there is only one navigation RViz.
+    mola_rviz: false
+    mola_gui: false
+
+    # Planner-independent RViz owned by navigation_bringup.launch.py.
+    # Used with either planner backend.
+    navigation_rviz: false
+
+    # Relative paths resolve under navigation_demo/rviz/.
+    # Reuse the existing navigation UI: map/path/goal displays, 2D Goal Pose,
+    # TF, and the Navigation Controller panel when present in this RViz config.
+    navigation_rviz_config: navigation.rviz
+
+    # The built-in displays follow the effective Raw Grid, Planner Grid and
+    # Obstacle Cloud. Set an individual override only for another source.
+    # Set a key to an empty string to disable that built-in display.
+    # raw_grid_topic: navigation/octomap/projected_map_raw
+    # planner_grid_topic: navigation/octomap/projected_map
+    # local_obstacles_topic: sensors/lidar/fused/points_obstacles
+
+  logging:
+    controller: info
+    collision_monitor: info
+    safety_release_limiter: info

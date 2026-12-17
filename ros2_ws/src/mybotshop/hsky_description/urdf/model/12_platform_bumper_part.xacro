@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="hsky_bumper_tube" params="name start end radius extend_start:=0 extend_end:=0">
+    <xacro:property name="dx" value="${end[0] - start[0]}"/>
+    <xacro:property name="dy" value="${end[1] - start[1]}"/>
+    <xacro:property name="length" value="${hypot(dx, dy)}"/>
+    <xacro:property name="mid" value="${0.5 + (extend_end - extend_start) / (2 * length)}"/>
+    <collision name="${name}">
+      <origin xyz="${start[0] + mid * dx} ${start[1] + mid * dy} 0" rpy="0 ${pi / 2} ${atan2(dy, dx)}"/>
+      <geometry>
+        <cylinder radius="${radius}" length="${length + extend_start + extend_end}"/>
+      </geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:macro name="hsky_bumper_side" params="name side">
+    <!-- Two chords follow the bend in the CAD tube. Extend their internal
+         ends by 2.3 mm so the adjoining cylindrical faces overlap. -->
+    <xacro:hsky_bumper_tube name="${name}_inner_bend" radius="0.0127" extend_start="0.0023" extend_end="0.0023"
+      start="${(0, side * 0.1875)}" end="${(-0.00589, side * 0.21663)}"/>
+    <xacro:hsky_bumper_tube name="${name}_outer_bend" radius="0.0127" extend_start="0.0023" extend_end="0.0023"
+      start="${(-0.00589, side * 0.21663)}" end="${(-0.01755, side * 0.23571)}"/>
+    <xacro:hsky_bumper_tube name="${name}_tip" radius="0.0127" extend_start="0.0023"
+      start="${(-0.01755, side * 0.23571)}" end="${(-0.03683, side * 0.25869)}"/>
+    <!-- The mounting strut terminates inside the crossbar at their weld. -->
+    <xacro:hsky_bumper_tube name="${name}_strut" radius="0.009525"
+      start="${(-0.075, side * 0.10835)}" end="${(0, side * 0.10835)}"/>
+  </xacro:macro>
+
+  <xacro:macro name="bumper" params="name parent_link xyz:='0.075 0 0'">
+    <link name="${name}_link">
+      <visual>
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/vendor/clearpath_a200/bumper.stl" />
+        </geometry>
+        <material name="dark_gray" />
+      </visual>
+      <xacro:hsky_bumper_tube name="${name}_crossbar" radius="0.0127"
+        start="${(0, -0.1875)}" end="${(0, 0.1875)}" extend_start="0.0023" extend_end="0.0023"/>
+      <xacro:hsky_bumper_side name="${name}_left" side="${1}"/>
+      <xacro:hsky_bumper_side name="${name}_right" side="${-1}"/>
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+      <origin xyz="${xyz}" rpy="0 0 0" />
+      <parent link="${parent_link}"/>
+      <child link="${name}_link" />
+    </joint>
+  </xacro:macro>
+</robot>

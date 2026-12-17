@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find hsky_description)/urdf/model/21_sensor_realsense_d455_part.xacro" />
+
+  <xacro:macro name="hsky_basket_camera" params="parent bracket_bottom_height:=0.70">
+    <!-- The stand bottom and the rectangular top-frame surface share z=0.
+         Mount on the stand's +X face, towards the basket. The STL base is
+         40 x 50 x 8 mm; its X/Y/Z axes become stand Y/Z/X respectively.
+         Thus STL y=0 is the installed bracket's lowest point, exactly
+         bracket_bottom_height above the stand bottom (not above base_link). -->
+    <joint name="basket_camera_bracket_joint" type="fixed">
+      <parent link="${parent}" />
+      <child link="basket_camera_bracket_link" />
+      <origin xyz="0.010 -0.020 ${bracket_bottom_height}"
+        rpy="${pi / 2} 0 ${pi / 2}" />
+    </joint>
+
+    <link name="basket_camera_bracket_link">
+      <visual>
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/3d_brackets/basket_d455_bracket.stl"
+            scale="0.001 0.001 0.001" />
+        </geometry>
+        <material name="dark_gray" />
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/3d_brackets/basket_d455_bracket.stl"
+            scale="0.001 0.001 0.001" />
+        </geometry>
+      </collision>
+      <!-- Approximate printed-bracket mass and bounding-box inertia. -->
+      <inertial>
+        <origin xyz="0.050 0.022 0.038" />
+        <mass value="${0.08 * hsky_accessory_mass_scale}" />
+        <inertia ixx="${0.00008333 * hsky_accessory_mass_scale}" ixy="0" ixz="0"
+          iyy="${0.00017761 * hsky_accessory_mass_scale}" iyz="0" izz="${0.00012761 * hsky_accessory_mass_scale}" />
+      </inertial>
+    </link>
+
+    <xacro:hsky_d455_model name="basket_camera" parent="basket_camera_bracket_link">
+      <!-- Midpoint of the two 4 mm holes, spaced 95 mm apart, on the STL's
+           unobstructed 110 x 24 mm camera mounting face. Camera +X is the
+           face normal; +Y follows the hole pair. After mounting on the stand,
+           the optical axis points towards the basket, 51.2 degrees down. -->
+      <origin xyz="0.074413410 0.010192818 0.065787361"
+        rpy="0.600147070 -0.585840320 -1.932525650" />
+    </xacro:hsky_d455_model>
+  </xacro:macro>
+</robot>

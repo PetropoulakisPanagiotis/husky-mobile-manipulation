@@ -1,0 +1,8 @@
+# Create or remove one fixed joint in Gazebo.
+string cmd     # "link" or "unlink"
+string parent  # Robot link retained by Gazebo, e.g. "arm_link6"
+string child   # Object link, e.g. "pick_cube_link"
+---
+bool success   # Gazebo has applied the request
+bool outcome_unknown   # Transport timed out before the bridge received the result
+string message

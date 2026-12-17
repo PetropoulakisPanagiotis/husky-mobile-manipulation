@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<robot name="hsky_unified" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:arg name="namespace" default="husky" />
+  <xacro:arg name="backend" default="gazebo" />
+  <xacro:arg name="inertial_profile" default="lightweight" />
+  <xacro:property name="hsky_inertial_profile" value="$(arg inertial_profile)" />
+  <!-- Chassis and wheel inertials are independent of this accessory scale. -->
+  <xacro:property name="hsky_accessory_mass_scale"
+                  value="${dict(lightweight=0.0001, physical=1.0)[hsky_inertial_profile]}" />
+  <xacro:arg name="manipulator_inertial_profile" default="inherit" />
+  <xacro:property name="arm_profile" value="$(arg manipulator_inertial_profile)" />
+  <xacro:unless value="${arm_profile in ('inherit', 'physical', 'lightweight')}">
+    ${xacro.fatal('manipulator_inertial_profile must be inherit, physical, or lightweight')}
+  </xacro:unless>
+  <xacro:arg name="use_control" default="false" />
+  <xacro:arg name="use_manipulator" default="true" />
+  <xacro:arg name="use_manipulator_control" default="true" />
+  <!-- Physical presence and control are independent; absent arm never exports joints. -->
+  <xacro:property name="hsky_arm_control" value="$(arg use_manipulator_control)" />
+  <xacro:unless value="$(arg use_manipulator)">
+    <xacro:property name="hsky_arm_control" value="${False}" />
+  </xacro:unless>
+  <xacro:arg name="use_imu" default="true" />
+  <xacro:arg name="use_hokuyo" default="true" />
+  <xacro:arg name="use_ouster" default="true" />
+  <xacro:arg name="use_ouster_imu" default="true" />
+  <xacro:arg name="use_wrist_camera" default="true" />
+  <xacro:arg name="use_basket_camera" default="true" />
+  <xacro:arg name="use_wheel_contacts" default="true" />
+  <xacro:arg name="use_wheel_slip" default="false" />
+  <xacro:arg name="top_accessory" default="none" />
+  <xacro:arg name="front_storage_box_divider" default="true" />
+  <xacro:arg name="controllers_config" default="$(find hsky_description)/urdf/config/controllers/default_sim.yaml" />
+  <xacro:arg name="xarm_kinematics_file" default="$(find hsky_description)/urdf/config/xarm6/kinematics/default.yaml" />
+  <!-- Reject unknown simulators before expanding the model. -->
+  <xacro:property name="robot_backend" value="$(arg backend)" />
+  <xacro:unless value="${robot_backend in ('gazebo', 'mujoco')}">
+    ${xacro.fatal('backend must be gazebo or mujoco, got:', xacro.arg('backend'))}
+  </xacro:unless>
+  <xacro:arg name="xarm_dynamics_file" default="$(find hsky_description)/urdf/config/xarm6/dynamics/${'default_mujoco.yaml' if robot_backend == 'mujoco' else 'rigid.yaml'}" />
+
+  <!-- XACROS include -->
+
+  <!-- Models: common material (colors), platform, sensors, manipulator -->
+  <xacro:include filename="$(find hsky_description)/urdf/model/00_common_materials_assembly.xacro" />
+  <xacro:include filename="$(find hsky_description)/urdf/model/10_platform_assembly.xacro" />
+  <xacro:include filename="$(find hsky_description)/urdf/model/20_sensor_assembly.xacro" />
+  <xacro:include filename="$(find hsky_description)/urdf/model/30_manipulator_assembly.xacro" />
+
+  <!-- Control: platform + manipulator -->
+  <xacro:include filename="$(find hsky_description)/urdf/control/10_platform_control_assembly.xacro" />
+  <xacro:include filename="$(find hsky_description)/urdf/control/30_manipulator_control_assembly.xacro" />
+
+  <!-- Simulation plugins + sensors -->
+  <xacro:include filename="$(find hsky_description)/urdf/sim/40_simulation_assembly.xacro" />
+
+  <!-- XACROS "calls" -->
+  <xacro:property name="arm_mass_scale"
+                  value="${hsky_accessory_mass_scale if arm_profile == 'inherit' else dict(lightweight=0.0001, physical=1.0)[arm_profile]}" />
+
+  <xacro:hsky_materials />
+  <xacro:hsky_platform_model top_accessory="$(arg top_accessory)" front_storage_box_divider="$(arg front_storage_box_divider)" />
+  <xacro:if value="$(arg use_manipulator)">
+    <xacro:hsky_manipulator_model
+      use_wrist_camera="$(arg use_wrist_camera)"
+      gazebo_mimic_frames="${robot_backend == 'gazebo'}"
+      mass_scale="${arm_mass_scale}" />
+  </xacro:if>
+  <xacro:hsky_sensor_model
+    use_ouster="$(arg use_ouster)"
+    use_ouster_imu="$(arg use_ouster_imu)" />
+
+  <xacro:hsky_sim
+    backend="${robot_backend}"
+    use_control="$(arg use_control)"
+    use_manipulator_control="${hsky_arm_control}"
+    xarm_dynamics_file="$(arg xarm_dynamics_file)" />
+
+</robot>

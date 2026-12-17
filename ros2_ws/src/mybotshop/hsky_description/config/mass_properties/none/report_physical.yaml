@@ -1,0 +1,4 @@
+top_accessory: none
+inertial_profile: physical
+estimate_valid: false
+status: No joint pose recorded. Generate this report with compute_center_of_mass.py.

@@ -1,0 +1,41 @@
+<mujocoinclude>
+  <statistic center="0 0 0.6" extent="2.2"/>
+  <visual>
+    <global azimuth="135" elevation="-18"/>
+  </visual>
+  <asset>
+    <model name="cafe_building" file="cafe_assets/building.xml"/>
+    <model name="office_desk" file="cafe_assets/desk.xml"/>
+    <model name="office_chair" file="cafe_assets/chair.xml"/>
+  </asset>
+
+  <worldbody>
+    <!-- Preserve the Gazebo poses in this frame. The indoor floor surface is
+         0.0898 m above its origin; the Husky and pick station use that surface as z=0. -->
+    <frame pos="0 0 -0.0898">
+      <geom name="outdoor_ground" type="plane" size="0 0 0.1" condim="3" priority="1"
+            friction="0.6 0.03 0.001" rgba="0.35 0.35 0.35 1"/>
+      <light name="sun" type="directional" pos="0 0 25" dir="-0.65 -0.35 -0.55"
+             ambient="0.45 0.45 0.45" diffuse="1 0.94 0.82" specular="0.25 0.25 0.22"
+             castshadow="false"/>
+      <frame pos="0 0 -0.1">
+        <attach model="cafe_building" body="model" prefix="cafe_"/>
+      </frame>
+      <frame pos="0 -5 0.15">
+        <attach model="office_desk" body="model" prefix="desk_1_"/>
+      </frame>
+      <frame pos="2 2 0.15">
+        <attach model="office_desk" body="model" prefix="desk_2_"/>
+      </frame>
+      <frame pos="1.5 -5 0.15">
+        <attach model="office_chair" body="model" prefix="chair_1_"/>
+      </frame>
+      <frame pos="-1.5 -5 0.15">
+        <attach model="office_chair" body="model" prefix="chair_2_"/>
+      </frame>
+      <frame pos="0 -8.5 0.15">
+        <attach model="office_chair" body="model" prefix="chair_3_"/>
+      </frame>
+    </frame>
+  </worldbody>
+</mujocoinclude>

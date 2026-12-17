@@ -1,0 +1,59 @@
+# Standalone Husky SE(2) lattice A* (ROS 2 Humble, C++17, NO Nav2).
+# Launch loads the shared planning footprint from hsky_robot_envelope.
+# Check the simulated robot, arm and payload against the configured bounds.
+husky_state_lattice_planner_node:
+  ros__parameters:
+    global_frame: map
+    robot_frame: base_footprint
+    grid_source: octomap
+    grid_topic: navigation/octomap/projected_map
+    planner_service: husky_state_lattice_planner_node/make_plan_to
+
+    grid_is_static: false
+    require_grid_header_stamp: true
+    grid_max_age_sec: 3.0
+    robot_tf_max_age_sec: 0.5
+    final_start_pose_max_translation_change: 0.25
+    final_start_pose_max_yaw_change: 0.35
+
+    # Existing manager expects an exact requested goal as last metadata
+    # waypoint, removes its XY, and retains its yaw on the last executable point.
+    append_exact_goal: true
+    max_exact_goal_append_distance: 0.075
+
+    occupancy_threshold: 50
+    unknown_is_obstacle: true
+
+    # Hard footprint injected at launch from hsky_robot_envelope.
+    footprint_padding: 0.025
+
+    # Grid-and-heading-discretized A* with immutable parent records.
+    # Moving primitives ONLY: no zero-translation orientation changes.
+    yaw_bins: 32
+    short_step_m: 0.075
+    straight_step_m: 0.150
+    long_step_m: 0.300
+    minimum_turn_radius_m: 0.5
+    intermediate_turn_radius_m: 0.75
+    wide_turn_radius_m: 1.05
+    collision_check_step_m: 0.025
+
+    # Exact-goal metadata is never a synthetic motion segment. Near-goal
+    # XY/yaw agreement must pass; small remaining yaw is handled by existing
+    # manager/controller separately (not a planner turn primitive).
+    goal_xy_tolerance_m: 0.055
+    goal_yaw_tolerance_rad: 0.05
+    goal_connection_max_length_m: 0.50
+    goal_connection_max_yaw_rad: 0.80
+    goal_connection_xy_fit_m: 0.020
+
+    allow_reverse: true
+    reverse_penalty: 1.25
+    curve_penalty: 1.10
+    direction_change_cost: 0.15
+
+    max_planning_time_sec: 5.0
+    max_request_time_sec: 6.0
+    max_expansions: 120000
+    max_search_records: 450000
+    path_sample_hard_limit: 200000

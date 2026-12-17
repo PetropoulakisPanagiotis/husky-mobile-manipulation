@@ -1,0 +1,117 @@
+# ROS 2 / colcon and the local MuJoCo overlay
+build/
+install/
+log/
+/mujoco4_ws/
+
+# Python environments, packaging and caches
+.venv/
+venv/
+.exact_mppi/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# JAX / XLA caches and dumps
+.jax_cache/
+xla_dump/
+
+# Experiment outputs and model checkpoints
+outputs/
+results/
+*.npy
+*.npz
+*.csv.log
+*.pth
+
+# Generated reports, media and archives
+*.gv
+*.pdf
+*.png
+*.gif
+*.mp4
+*.zip
+
+# Documentation figures and simulation textures
+!/docs/demo.mp4
+!/images/**/*.png
+!/images/**/*.gif
+!/documentation/**/*.png
+!/documentation/**/*.pdf
+!/documentation/**/*.gif
+!**/docs/**/*.png
+!**/docs/**/*.pdf
+!**/docs/**/*.gif
+!**/textures/**/*.png
+
+# generate_model_graphs.py also renders a PNG copy of the published PDF
+/ros2_ws/src/mybotshop/hsky_description/docs/hsky_model_grouped.png
+
+# Native build artifacts (OBJ meshes are source assets)
+*.d
+*.slo
+*.lo
+*.o
+*.obj
+!**/meshes/**/*.obj
+*.gch
+*.pch
+*.mod
+*.smod
+
+# Shared and static libraries
+*.so
+*.dylib
+*.dll
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables and batch files
+*.exe
+*.out
+*.app
+*.bat
+
+# Optional upstream fixtures for MOLA integration tests
+/ros2_ws/src/autonomy/mola/src/mola_test_datasets/
+/ros2_ws/src/autonomy/mola/src/mola_lidar_odometry/test/*_fragment_gt.tum
+
+# MOLA maps, PTG grids and Ouster metadata
+final_map.simplemap
+final_map_Images/
+ptg_grid_*.dat.gz
+os-*-metadata*
+
+# Local credentials and overrides
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local.yaml
+*.local.yml
+*.local.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local recordings and private review files
+*.db3
+*.mcap
+*.bag
+*.private.patch
+
+# Editor settings and swap files
+.vscode/
+*.swp
+*.swo
+
+# Pinned external bridge checkout and machine-specific Cyclone DDS profiles
+/ros2_ws/src/autonomy/mola/mrpt_ros_bridge/
+/documentation/network_resources/dds_files/*.local.xml

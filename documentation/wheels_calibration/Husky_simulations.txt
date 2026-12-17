@@ -1,0 +1,2 @@
+See README_simulations.md for Gazebo and MuJoCo calibration.
+Run the commands from the root of the husky-mobile-manipulation checkout.

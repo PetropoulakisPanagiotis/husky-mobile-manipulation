@@ -1,0 +1,279 @@
+# Gazebo Fortress Husky + MOLA LIO / 3D mapping.
+#
+# REP-105 TF ownership:
+#   MOLA                 : map -> odom
+#   EKF or Gazebo GT     : odom -> base_forward_link
+#   robot_state_publisher:
+#       base_forward_link -> base_footprint
+#       base_forward_link -> base_link -> sensors
+#
+# Configuration is split into three layers:
+#   mola:          regular ros2-lidar-odometry.launch.py arguments
+#   mola_pipeline: GICP/LIO pipeline environment overrides
+#   mola_env:      advanced raw MOLA_*/MP2P_ICP_* escape hatch
+#
+# IMPORTANT: null means "do not override MOLA; use the selected pipeline default".
+mola:
+  # --------------------------------------------------------------------------
+  # ROS / namespace / time
+  # --------------------------------------------------------------------------
+  use_namespace: true
+  namespace: husky
+  use_namespaced_tf: true
+  # --------------------------------------------------------------------------
+  # Sensor inputs
+  #
+  # MOLA gets the FIELD-PRESERVING, DOWNSAMPLED Ouster cloud:
+  #   points_raw -> SelfMask -> points_self_filtered -> points_downsampled
+  #
+  # Ground is intentionally retained and the original Ouster PointCloud2 fields
+  # / sensor frame are preserved for deskew/LIO. Voxel selection keeps an
+  # original point record rather than averaging its XYZ or other fields.
+  # --------------------------------------------------------------------------
+  lidar_topic_name: sensors/lidar/ouster/points_downsampled
+  lidar_topic_type: PointCloud2
+  imu_topic_name: sensors/ouster/imu
+
+  # Read the actual LiDAR/IMU extrinsics from TF.
+  ignore_lidar_pose_from_tf: false
+  ignore_imu_pose_from_tf: false
+
+  lidar_qos_reliability: best_effort
+  lidar_qos_depth: 50
+  imu_qos_reliability: best_effort
+  imu_qos_depth: 200
+
+  # Discard clearly incomplete scans before LO/LIO.
+  lidar_scan_validity_minimum_point_count: 700
+
+  # --------------------------------------------------------------------------
+  # LO / LIO pipeline
+  # Pin the current recommended 3D GICP pipeline instead of relying on a symlink.
+  # --------------------------------------------------------------------------
+  mola_lo_pipeline: ../pipelines/lidar3d-gicp.yaml
+  use_imu_for_lio: true
+  # Used only if use_imu_for_lio=false:
+  mola_deskew_method: MotionCompensationMethod::Linear
+
+  # IMU accelerometer gravity constraint on ICP pitch/roll.
+  imu_gravity_correction: true
+  imu_gravity_sigma_deg: 2.0
+  imu_gravity_avg_samples: 20
+  imu_gravity_max_age: 2.0
+
+  # --------------------------------------------------------------------------
+  # REP-105 TF ownership
+  # --------------------------------------------------------------------------
+  mola_tf_base_link: base_forward_link
+  mola_bridge_odometry_frame: odom
+  mola_lo_reference_frame: map
+  mola_state_estimator_reference_frame: map
+
+  publish_localization_following_rep105: true
+  forward_ros_tf_odom_to_mola: true
+
+  # Simple estimator + external fast odom->base TF.
+  # Keep the smoother disabled in this REP-105 architecture.
+  use_state_estimator: false
+  odom_topic_name: ''
+  odom_sensor_label: odom_wheels
+
+  # --------------------------------------------------------------------------
+  # Initial localization / existing maps
+  # For a fresh mapping run these remain empty and FixedPose starts at origin.
+  # For localization-only, set start_mapping_enabled=false and load a map.
+  # --------------------------------------------------------------------------
+  initial_localization_method: InitLocalization::FixedPose
+  initial_pose: '[0, 0, 0, 0, 0, 0]'
+  mola_initial_map_mm_file: ''
+  mola_initial_map_sm_file: ''
+
+  # --------------------------------------------------------------------------
+  # Runtime mapping behavior
+  # --------------------------------------------------------------------------
+  start_active: true
+  start_mapping_enabled: true
+  enforce_planar_motion: true
+
+  # Ouster is a repetitive spinning LiDAR: 1 is the intended default.
+  min_nearby_poses_occupied: 1
+  simplemap_min_nearby_poses: 1
+
+  # Generate keyframes for later offline loop closure.
+  generate_simplemap: true
+
+  # --------------------------------------------------------------------------
+  # Optional integrations / UI
+  # --------------------------------------------------------------------------
+  gnss_mode: none
+  gnss_topic_name: gps
+  gpsfix_topic_name: gpsfix
+
+  use_mola_gui: true
+  use_rviz: true
+  use_diagnostic_aggregator: false
+
+# =============================================================================
+# GICP / LIO PIPELINE TUNING
+# =============================================================================
+# These friendly keys are translated by navigation_demo/mola_mapping.launch.py
+# into MOLA_* / MP2P_ICP_* environment variables before the upstream MOLA launch.
+# Leave a value null to retain MOLA's pipeline default / adaptive heuristic.
+mola_pipeline:
+  # --------------------------------------------------------------------------
+  # Near/far LiDAR filtering
+  # GICP uses an L-infinity distance for this near cut: an axis-aligned cube
+  # around base_link, NOT a Euclidean sphere around the LiDAR.
+  # Current GICP automatic minimum is max(1.0, 0.03*estimated_observation_radius).
+  # Set 1.0 here to make the Husky behavior deterministic during tuning.
+  # --------------------------------------------------------------------------
+  minimum_range_filter_m: 1.5
+  maximum_range_filter_m: null
+  absolute_minimum_observation_radius_m: null
+  lidar_max_time_offset_s: null
+
+  # Leave the pipeline default unless the simulated PointCloud2 has verified
+  # per-point timestamps. The MuJoCo profile sets this to true for XYZ scans.
+  ignore_no_point_stamps: null
+  scan_point_stamps_adjust_method: null
+
+  # IMU gravity prior details.
+  # null = use the installed GICP pipeline defaults.
+  imu_gravity_rank2: null
+  imu_gravity_adaptive_sigma: null
+
+  # Full IMU deskew uses both gyro and accelerometer by default.
+  # Set true only if accelerometer vibration/noise makes deskew worse.
+  deskew_ignore_accelerometer: false
+  publish_deskewed_scans: false
+
+  # --------------------------------------------------------------------------
+  # Mapping / local-map keyframes
+  # null = keep MOLA's velocity/observation-radius adaptive heuristic.
+  # --------------------------------------------------------------------------
+  min_translation_between_map_updates_m: 0.2 # 0.1
+  min_rotation_between_map_updates_deg: null  # 5.0
+  local_map_max_size_m: 20.0 # Default is around 100.0
+  publish_local_map_updates_every_n: 4
+  minimum_icp_quality: 0.70
+  save_metric_map_file: null
+
+  # --------------------------------------------------------------------------
+  # Adaptive ICP search window (KISS-ICP-style controller)
+  # Defaults shown here are the current GICP defaults; null keeps upstream.
+  # --------------------------------------------------------------------------
+  # null = use adaptive-threshold settings from the installed lidar3d-gicp.yaml.
+  sigma_initial_m: null
+  sigma_min_motion_m: null
+  sigma_max_motion_m: null
+  sigma_max_step_m: null
+  sigma_quality_setpoint: null
+  sigma_controller_gain: null
+  adaptive_threshold_alpha: null
+  adaptive_threshold_recover: null
+  adaptive_threshold_recover_after_n_bad: null
+  adaptive_threshold_recover_growth_factor: null
+
+  # --------------------------------------------------------------------------
+  # Adaptive cloud decimation
+  # IMPORTANT: cloud_decimation_voxel_size_m overrides BOTH map and ICP voxel
+  # floors in the current GICP YAML. Leave null to keep their distinct defaults:
+  #   map floor = 0.15 m, target ~= 10000 points
+  #   ICP floor = 0.10 m, target ~= 3000 points
+  # --------------------------------------------------------------------------
+  cloud_decimation_voxel_size_m: null
+  decimated_points_map: 10000
+  decimated_points_icp: 7000
+  observation_prefilter_file: null
+
+  # --------------------------------------------------------------------------
+  # ICP optimizer and covariance
+  # --------------------------------------------------------------------------
+  max_icp_iterations: 40
+  localmap_layer_name: localmap
+
+  # Keep KeyframePointCloudMap for mapping + offline loop closure.
+  # IncrementalPointCloud is faster odometry-only and should NOT be used when
+  # the trajectory/map may later be globally remapped by loop closure.
+  localmap_class: 'mola::KeyframePointCloudMap'
+
+  robust_kernel: 'RobustKernel::GemanMcClure'
+  robust_kernel_param: 6.0
+  robust_kernel_prior_ref_blend: 0.0
+  icp_covariance_method: Censi3D
+  icp_cov_default_point_sigma_m: 0.01
+  icp_cov_floor_xyz_m: 0.001
+  icp_cov_floor_angles_deg: 0.1
+
+  # --------------------------------------------------------------------------
+  # GICP keyframe correspondence search
+  # --------------------------------------------------------------------------
+  localmap_max_search_keyframes: 3
+  localmap_k_correspondences_for_cov: 20
+  localmap_min_correspondences_for_cov: null
+  localmap_max_distance_for_cov_m: null
+  localmap_use_view_direction_filter: true
+  localmap_view_direction_filter_angle_deg: 120
+  localmap_diverse_keyframes: 1
+  localmap_viz_max_points_per_kf: 10000
+  localmap_viz_max_points_overall: 500000
+
+  # --------------------------------------------------------------------------
+  # Simplemap for offline loop closure / post-processing
+  # --------------------------------------------------------------------------
+  simplemap_output: final_map.simplemap
+  simplemap_min_translation_m: null
+  simplemap_min_rotation_deg: null
+  simplemap_generate_lazy_load: true
+  simplemap_also_non_keyframes: false
+  save_deskewed_scans: false
+
+  # --------------------------------------------------------------------------
+  # Optional outputs and diagnostics
+  # --------------------------------------------------------------------------
+  save_trajectory: false
+  tum_trajectory_output: estimated_trajectory.tum
+  profiler: true
+
+  # Targeted ICP debugging: e.g. 0.30 saves an .icplog whenever quality < 0.30.
+  write_debug_icp_log_if_quality_under: null
+  generate_icp_debug_files: false
+  icp_log_files_decimation: 10
+  icp_log_save_details: false
+  icp_log_save_details_decimation: 3
+  save_debug_traces: false
+  debug_traces_file: mola-lo-traces.csv
+
+  # --------------------------------------------------------------------------
+  # Fine initial-localization / IMU calibration / motion-model knobs
+  # null = keep the MOLA 3.1.0 lidar3d-gicp.yaml defaults:
+  #   window=1.0 s, min_samples=20, max_dispersion=1.5 deg,
+  #   dispersion_timeout=5.0 s, use_imu_orientation=true.
+  # --------------------------------------------------------------------------
+  initial_imu_window_s: null
+  initial_imu_min_samples: null
+  initial_imu_max_dispersion_deg: null
+  initial_imu_dispersion_timeout_s: null
+  initial_imu_use_orientation: null
+  init_state_estimator_max_position_sigma_m: 0.5
+  init_state_estimator_max_orientation_sigma_deg: 3.0
+  init_state_estimator_timeout_s: 60.0
+  max_time_to_use_velocity_model_s: 0.75
+
+# =============================================================================
+# ADVANCED / FUTURE-PROOF ESCAPE HATCH
+# =============================================================================
+# Any non-empty MOLA_* or MP2P_ICP_* variable can be placed here. Raw values
+# override the matching friendly mola_pipeline alias. Prefer mola_pipeline when
+# a friendly key exists. Do NOT place launch-level variables here if the upstream
+# launch already sets them from `mola:` (for example MOLA_DESKEW_METHOD).
+mola_env:
+  # Examples (disabled):
+  # MOLA_GUI_SHOW_CURRENT_OBS: true
+  # MOLA_GUI_SHOW_ESTIMATED_GRAVITY_VECTOR: true
+  # MOLA_SIMPLEMAP_GENERATE_LAZY_LOAD: true
+
+  # BridgeROS2 checks up to 5 Hz for a newly updated MOLA map.
+  # It still does not republish an unchanged map.
+  MOLA_ROS2_PUBLISH_MAPS_PERIOD: 0.20
+  #MOLA_LO_MAP_GATE_LOG: /tmp/mola_map_gate.tsv

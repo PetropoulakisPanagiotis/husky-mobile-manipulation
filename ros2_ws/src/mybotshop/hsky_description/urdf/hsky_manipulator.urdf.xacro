@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<robot name="hsky_manipulator" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:arg name="backend" default="gazebo" />
+  <xacro:arg name="inertial_profile" default="lightweight" />
+  <xacro:property name="hsky_inertial_profile" value="$(arg inertial_profile)" />
+  <!-- Chassis and wheel inertials are independent of this accessory scale. -->
+  <xacro:property name="hsky_accessory_mass_scale"
+                  value="${dict(lightweight=0.0001, physical=1.0)[hsky_inertial_profile]}" />
+  <xacro:arg name="use_wrist_camera" default="true" />
+  <xacro:arg name="xarm_kinematics_file" default="$(find hsky_description)/urdf/config/xarm6/kinematics/default.yaml" />
+  <xacro:property name="robot_backend" value="$(arg backend)" />
+  <xacro:unless value="${robot_backend in ('gazebo', 'mujoco')}">
+    ${xacro.fatal('backend must be gazebo or mujoco, got:', xacro.arg('backend'))}
+  </xacro:unless>
+  <xacro:arg name="xarm_dynamics_file" default="$(find hsky_description)/urdf/config/xarm6/dynamics/${'default_mujoco.yaml' if robot_backend == 'mujoco' else 'rigid.yaml'}" />
+
+  <!-- XACROS include -->
+
+  <!-- Models: Manipulator -->
+  <xacro:include filename="$(find hsky_description)/urdf/model/00_common_materials_assembly.xacro" />
+  <xacro:include filename="$(find hsky_description)/urdf/model/30_manipulator_assembly.xacro" />
+
+  <link name="world" />
+
+  <link name="arm_mount_link" />
+  <joint name="top_frame_arm_mount_link_joint" type="fixed">
+    <!-- Keep the arm centered laterally on the third-cell support pair, and place the
+         rear-facing xArm base mounting hole on the rear frame crossbar centerline. -->
+    <origin xyz="0.0 0.0 0.0" rpy="0 0 0" />
+    <parent link="world" />
+    <child link="arm_mount_link" />
+  </joint>
+
+  <!-- XACROS "calls" -->
+  <xacro:hsky_materials />
+  <xacro:hsky_manipulator_model
+    use_wrist_camera="$(arg use_wrist_camera)"
+    gazebo_mimic_frames="${robot_backend == 'gazebo'}"
+    mass_scale="${hsky_accessory_mass_scale}" />
+
+</robot>

@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:property name="hsky_xarm6_position_limits" value="${[
+    (-2.0*pi, 2.0*pi), (-2.059, 2.0944), (-3.927, 0.19198),
+    (-2.0*pi, 2.0*pi), (-1.69297, pi), (-2.0*pi, 2.0*pi)]}" />
+
+  <xacro:macro name="hsky_xarm6_control_joint" params="name initial_value position_only limits">
+    <joint name="${name}">
+      <command_interface name="position">
+        <xacro:unless value="${position_only}">
+          <param name="min">${limits[0]}</param>
+          <param name="max">${limits[1]}</param>
+        </xacro:unless>
+      </command_interface>
+      <xacro:unless value="${position_only}">
+        <command_interface name="velocity">
+          <param name="min">-3.14</param>
+          <param name="max">3.14</param>
+        </command_interface>
+      </xacro:unless>
+      <state_interface name="position">
+        <param name="initial_value">${initial_value}</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:macro name="hsky_xarm6_control_joints" params="prefix xarm_dynamics_file
+    position_only:=false position_limits:=${hsky_xarm6_position_limits}">
+    <xacro:property name="xarm_dynamics" value="${xacro.load_yaml(xarm_dynamics_file)}" />
+    <xacro:hsky_xarm6_control_joint name="${prefix}joint1" initial_value="${xarm_dynamics['joint1']['initial_value']}"
+      position_only="${position_only}" limits="${position_limits[0]}" />
+    <xacro:hsky_xarm6_control_joint name="${prefix}joint2" initial_value="${xarm_dynamics['joint2']['initial_value']}"
+      position_only="${position_only}" limits="${position_limits[1]}" />
+    <xacro:hsky_xarm6_control_joint name="${prefix}joint3" initial_value="${xarm_dynamics['joint3']['initial_value']}"
+      position_only="${position_only}" limits="${position_limits[2]}" />
+    <xacro:hsky_xarm6_control_joint name="${prefix}joint4" initial_value="${xarm_dynamics['joint4']['initial_value']}"
+      position_only="${position_only}" limits="${position_limits[3]}" />
+    <xacro:hsky_xarm6_control_joint name="${prefix}joint5" initial_value="${xarm_dynamics['joint5']['initial_value']}"
+      position_only="${position_only}" limits="${position_limits[4]}" />
+    <xacro:hsky_xarm6_control_joint name="${prefix}joint6" initial_value="${xarm_dynamics['joint6']['initial_value']}"
+      position_only="${position_only}" limits="${position_limits[5]}" />
+  </xacro:macro>
+
+  <xacro:macro name="hsky_xarm6_ros2_control" params="prefix xarm_dynamics_file">
+    <ros2_control name="xarm6_hardware" type="system">
+      <hardware>
+        <plugin>ign_ros2_control/IgnitionSystem</plugin>
+      </hardware>
+      <xacro:hsky_xarm6_control_joints prefix="${prefix}" xarm_dynamics_file="${xarm_dynamics_file}" />
+    </ros2_control>
+  </xacro:macro>
+</robot>

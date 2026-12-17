@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujocoinclude>
+  <worldbody>
+    <geom name="floor" type="plane" pos="0 0 0" size="0 0 0.1" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.2 0.25 0.3 1" />
+    <geom name="wall_w" type="box" pos="-8.075 0 0.75" size="0.075 9 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_e" type="box" pos="16.075 0 0.75" size="0.075 9 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_s" type="box" pos="4 -9.075 0.75" size="12.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_n" type="box" pos="4 9.075 0.75" size="12.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <light name="scene_light" type="directional" pos="0 0 3" dir="0 0 -1" />
+    <geom name="partition_a_s" type="box" pos="1 -5.25 0.75" size="0.075 3.75 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="partition_a_n" type="box" pos="1 5.25 0.75" size="0.075 3.75 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="partition_b_s" type="box" pos="8 -6.5 0.75" size="0.075 2.5 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="partition_b_n" type="box" pos="8 4 0.75" size="0.075 5 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="table_1_top" type="box" pos="-5 -5 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="table_1_leg0" type="box" pos="-5.245 -5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_1_leg1" type="box" pos="-5.245 -4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_1_leg2" type="box" pos="-4.755 -5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_1_leg3" type="box" pos="-4.755 -4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="table_1_cube0_link" pos="-5 -5.12 0.501">
+      <freejoint name="table_1_cube0_joint" />
+      <geom name="table_1_cube0" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="table_1_cube1_link" pos="-5 -4.88 0.501">
+      <freejoint name="table_1_cube1_joint" />
+      <geom name="table_1_cube1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <geom name="table_2_top" type="box" pos="-5 5 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="table_2_leg0" type="box" pos="-5.245 4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_2_leg1" type="box" pos="-5.245 5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_2_leg2" type="box" pos="-4.755 4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_2_leg3" type="box" pos="-4.755 5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="table_2_cube0_link" pos="-5 4.88 0.501">
+      <freejoint name="table_2_cube0_joint" />
+      <geom name="table_2_cube0" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="table_2_cube1_link" pos="-5 5.12 0.501">
+      <freejoint name="table_2_cube1_joint" />
+      <geom name="table_2_cube1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <geom name="table_3_top" type="box" pos="4 -5 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="table_3_leg0" type="box" pos="3.755 -5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_3_leg1" type="box" pos="3.755 -4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_3_leg2" type="box" pos="4.245 -5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_3_leg3" type="box" pos="4.245 -4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="table_3_cube0_link" pos="4 -5.12 0.501">
+      <freejoint name="table_3_cube0_joint" />
+      <geom name="table_3_cube0" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="table_3_cube1_link" pos="4 -4.88 0.501">
+      <freejoint name="table_3_cube1_joint" />
+      <geom name="table_3_cube1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <geom name="table_4_top" type="box" pos="5 5 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="table_4_leg0" type="box" pos="4.755 4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_4_leg1" type="box" pos="4.755 5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_4_leg2" type="box" pos="5.245 4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_4_leg3" type="box" pos="5.245 5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="table_4_cube0_link" pos="5 4.88 0.501">
+      <freejoint name="table_4_cube0_joint" />
+      <geom name="table_4_cube0" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="table_4_cube1_link" pos="5 5.12 0.501">
+      <freejoint name="table_4_cube1_joint" />
+      <geom name="table_4_cube1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <geom name="table_5_top" type="box" pos="12 -5 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="table_5_leg0" type="box" pos="11.755 -5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_5_leg1" type="box" pos="11.755 -4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_5_leg2" type="box" pos="12.245 -5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_5_leg3" type="box" pos="12.245 -4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="table_5_cube0_link" pos="12 -5.12 0.501">
+      <freejoint name="table_5_cube0_joint" />
+      <geom name="table_5_cube0" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="table_5_cube1_link" pos="12 -4.88 0.501">
+      <freejoint name="table_5_cube1_joint" />
+      <geom name="table_5_cube1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <geom name="table_6_top" type="box" pos="12 5 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="table_6_leg0" type="box" pos="11.755 4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_6_leg1" type="box" pos="11.755 5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_6_leg2" type="box" pos="12.245 4.68 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="table_6_leg3" type="box" pos="12.245 5.32 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="table_6_cube0_link" pos="12 4.88 0.501">
+      <freejoint name="table_6_cube0_joint" />
+      <geom name="table_6_cube0" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="table_6_cube1_link" pos="12 5.12 0.501">
+      <freejoint name="table_6_cube1_joint" />
+      <geom name="table_6_cube1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <geom name="room_crate_1" type="box" pos="-5 0 0.375" size="0.35 0.35 0.375" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="room_crate_2" type="box" pos="-2 6 0.375" size="0.35 0.35 0.375" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="room_crate_3" type="box" pos="4 0 0.375" size="0.35 0.35 0.375" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="room_crate_4" type="box" pos="5.5 -2.5 0.375" size="0.35 0.35 0.375" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="room_crate_5" type="box" pos="12 0 0.375" size="0.35 0.35 0.375" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="room_crate_6" type="box" pos="13.7 2.5 0.375" size="0.35 0.35 0.375" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+  </worldbody>
+</mujocoinclude>

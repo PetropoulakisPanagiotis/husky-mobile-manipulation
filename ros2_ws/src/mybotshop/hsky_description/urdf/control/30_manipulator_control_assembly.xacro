@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="31_manipulator_xarm6_control_part.xacro" />
+  <xacro:include filename="32_manipulator_robotiq_gripper_control_part.xacro" />
+
+  <xacro:macro name="hsky_manipulator_control" params="xarm_dynamics_file">
+    <xacro:hsky_xarm6_ros2_control prefix="arm_" xarm_dynamics_file="${xarm_dynamics_file}" />
+    <xacro:robotiq_gripper_ros2_control name="RobotiqGripperHardwareInterface" prefix="gripper_" />
+  </xacro:macro>
+</robot>

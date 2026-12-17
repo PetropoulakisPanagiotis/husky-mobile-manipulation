@@ -1,0 +1,11 @@
+# MuJoCo instantaneous XYZ scans: no per-point timing or IMU required.
+# Retain shared GICP tuning, namespaces, topics and REP-105 TF ownership.
+base_config: mola_config.yaml
+
+mola:
+  use_imu_for_lio: false
+  imu_gravity_correction: false
+  mola_deskew_method: MotionCompensationMethod::None
+
+mola_pipeline:
+  ignore_no_point_stamps: true

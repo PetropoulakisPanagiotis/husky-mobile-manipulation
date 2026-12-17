@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<robot name="hsky_unified" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:arg name="use_wrist_camera" default="true"/>
+  <xacro:arg name="top_accessory" default="none"/>
+  <group name="arm">
+    <chain base_link="arm_link_base" tip_link="tool0"/>
+  </group>
+  <group_state name="home" group="arm">
+    <joint name="arm_joint1" value="0"/>
+    <joint name="arm_joint2" value="-1.39626"/>
+    <joint name="arm_joint3" value="-0.977384"/>
+    <joint name="arm_joint4" value="0"/>
+    <joint name="arm_joint5" value="2.44346"/>
+    <joint name="arm_joint6" value="0"/>
+  </group_state>
+  <passive_joint name="front_left_wheel_joint"/>
+  <passive_joint name="front_right_wheel_joint"/>
+  <passive_joint name="rear_left_wheel_joint"/>
+  <passive_joint name="rear_right_wheel_joint"/>
+
+  <!-- Mounted parts and touching links of the xArm and Robotiq linkage. -->
+  <disable_collisions link1="arm_link1" link2="arm_link2" reason="Adjacent"/>
+  <disable_collisions link1="arm_link1" link2="arm_link_base" reason="Adjacent"/>
+  <disable_collisions link1="arm_link2" link2="arm_link3" reason="Adjacent"/>
+  <disable_collisions link1="arm_link3" link2="arm_link4" reason="Adjacent"/>
+  <disable_collisions link1="arm_link4" link2="arm_link5" reason="Adjacent"/>
+  <disable_collisions link1="arm_link5" link2="arm_link6" reason="Adjacent"/>
+  <disable_collisions link1="arm_link6" link2="gripper_adapter_link" reason="Adjacent"/>
+  <disable_collisions link1="arm_link_base" link2="ouster_stand_link" reason="Adjacent"/>
+  <disable_collisions link1="arm_link_base" link2="top_frame_link" reason="Adjacent"/>
+  <disable_collisions link1="base_body_link" link2="front_hokuyo_link" reason="Adjacent"/>
+  <disable_collisions link1="base_body_link" link2="front_left_wheel_link" reason="Adjacent"/>
+  <disable_collisions link1="base_body_link" link2="front_right_wheel_link" reason="Adjacent"/>
+  <disable_collisions link1="base_body_link" link2="ouster_brace_link" reason="Adjacent"/>
+  <disable_collisions link1="base_body_link" link2="rear_left_wheel_link" reason="Adjacent"/>
+  <disable_collisions link1="base_body_link" link2="rear_right_wheel_link" reason="Adjacent"/>
+  <disable_collisions link1="base_body_link" link2="top_frame_link" reason="Adjacent"/>
+  <disable_collisions link1="gripper_adapter_link" link2="gripper_robotiq_140_base_link" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left_inner_finger" link2="gripper_left_inner_finger_pad" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left_inner_finger" link2="gripper_left_inner_knuckle" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left_inner_finger" link2="gripper_left_outer_finger" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left_inner_knuckle" link2="gripper_left_outer_knuckle" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left_inner_knuckle" link2="gripper_robotiq_140_base_link" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left_outer_finger" link2="gripper_left_outer_knuckle" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left_outer_knuckle" link2="gripper_robotiq_140_base_link" reason="Adjacent"/>
+  <disable_collisions link1="gripper_right_inner_finger" link2="gripper_right_inner_finger_pad" reason="Adjacent"/>
+  <disable_collisions link1="gripper_right_inner_finger" link2="gripper_right_inner_knuckle" reason="Adjacent"/>
+  <disable_collisions link1="gripper_right_inner_finger" link2="gripper_right_outer_finger" reason="Adjacent"/>
+  <disable_collisions link1="gripper_right_inner_knuckle" link2="gripper_right_outer_knuckle" reason="Adjacent"/>
+  <disable_collisions link1="gripper_right_inner_knuckle" link2="gripper_robotiq_140_base_link" reason="Adjacent"/>
+  <disable_collisions link1="gripper_right_outer_finger" link2="gripper_right_outer_knuckle" reason="Adjacent"/>
+  <disable_collisions link1="gripper_right_outer_knuckle" link2="gripper_robotiq_140_base_link" reason="Adjacent"/>
+  <disable_collisions link1="ouster_brace_link" link2="ouster_stand_link" reason="Adjacent"/>
+  <disable_collisions link1="ouster_brace_link" link2="top_frame_link" reason="Adjacent"/>
+  <disable_collisions link1="ouster_link" link2="ouster_ped_link" reason="Adjacent"/>
+  <disable_collisions link1="ouster_link" link2="ouster_stand_link" reason="Adjacent"/>
+  <disable_collisions link1="ouster_ped_link" link2="ouster_stand_link" reason="Adjacent"/>
+  <disable_collisions link1="ouster_stand_link" link2="top_frame_link" reason="Adjacent"/>
+  <xacro:if value="${'$(arg top_accessory)' in ['basket', 'basket_lid']}">
+    <!-- Fixed mounting contacts on the chassis and camera stand. -->
+    <disable_collisions link1="base_body_link" link2="front_storage_box_link" reason="Adjacent"/>
+    <disable_collisions link1="front_storage_box_link" link2="ouster_brace_link" reason="Adjacent"/>
+    <disable_collisions link1="front_storage_box_link" link2="top_frame_link" reason="Adjacent"/>
+    <disable_collisions link1="basket_camera_bracket_link" link2="basket_camera_sensor_link" reason="Adjacent"/>
+    <disable_collisions link1="basket_camera_bracket_link" link2="ouster_stand_link" reason="Adjacent"/>
+  </xacro:if>
+  <xacro:if value="$(arg use_wrist_camera)">
+    <disable_collisions link1="gripper_robotiq_140_base_link" link2="wrist_camera_bracket_link" reason="Adjacent"/>
+    <disable_collisions link1="wrist_camera_bracket_link" link2="wrist_camera_sensor_link" reason="Adjacent"/>
+  </xacro:if>
+</robot>

@@ -1,0 +1,87 @@
+/**/controller_manager:
+    ros__parameters:
+      update_rate: 150
+      use_sim_time: true
+      joint_state_broadcaster.type: joint_state_broadcaster/JointStateBroadcaster
+      platform_velocity_controller.type: diff_drive_controller/DiffDriveController
+      arm_traj_controller.type: joint_trajectory_controller/JointTrajectoryController
+      gripper_controller.type: position_controllers/GripperActionController
+
+/**/platform_velocity_controller:
+    ros__parameters:
+      use_sim_time: true
+      left_wheel_names: ['front_right_wheel_joint', 'rear_right_wheel_joint']
+      right_wheel_names: ['front_left_wheel_joint', 'rear_left_wheel_joint']
+      wheel_separation: 0.555
+      wheels_per_side: 2
+      wheel_radius: 0.1651
+      wheel_separation_multiplier: 1.59825218
+      left_wheel_radius_multiplier: 1.0
+      right_wheel_radius_multiplier: 1.0
+      publish_rate: 50.0
+      odom_frame_id: odom
+      base_frame_id: base_forward_link
+      pose_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+      twist_covariance_diagonal: [0.001, 0.001, 0.001, 0.001, 0.001, 0.01]
+      open_loop: false
+      enable_odom_tf: false
+      tf_frame_prefix_enable: false
+      cmd_vel_timeout: 0.5
+      use_stamped_vel: false
+      preserve_turning_radius: true
+      publish_cmd: true
+      publish_wheel_data: true
+      linear.x.has_velocity_limits: true
+      linear.x.has_acceleration_limits: true
+      linear.x.has_jerk_limits: false
+      linear.x.max_velocity: 1.0
+      linear.x.min_velocity: -1.0
+      linear.x.max_acceleration: 1.0
+      linear.x.min_acceleration: -1.0
+      linear.x.max_jerk: 0.0
+      linear.x.min_jerk: 0.0
+      angular.z.has_velocity_limits: true
+      angular.z.has_acceleration_limits: true
+      angular.z.has_jerk_limits: false
+      angular.z.max_velocity: 1.0
+      angular.z.min_velocity: -1.0
+      angular.z.max_acceleration: 1.0
+      angular.z.min_acceleration: -1.0
+      angular.z.max_jerk: 0.0
+      angular.z.min_jerk: 0.0
+
+/**/arm_traj_controller:
+    ros__parameters:
+      # Fortress prioritizes velocity when both interfaces are claimed. Use its
+      # position servo so trajectory tracking also corrects position errors.
+      command_interfaces:
+        - position
+      state_interfaces:
+        - position
+        - velocity
+      joints:
+        - arm_joint1
+        - arm_joint2
+        - arm_joint3
+        - arm_joint4
+        - arm_joint5
+        - arm_joint6
+      constraints:
+        goal_time: 0.5
+        stopped_velocity_tolerance: 0.0
+        arm_joint1: {trajectory: 1.0, goal: 0.01}
+        arm_joint2: {trajectory: 1.0, goal: 0.01}
+        arm_joint3: {trajectory: 1.0, goal: 0.01}
+        arm_joint4: {trajectory: 1.0, goal: 0.01}
+        arm_joint5: {trajectory: 1.0, goal: 0.01}
+        arm_joint6: {trajectory: 1.0, goal: 0.01}
+      interface_name: position
+      state_publish_rate: 25.0
+      action_monitor_rate: 10.0
+
+/**/gripper_controller:
+    ros__parameters:
+      default: true
+      joint: gripper_finger_joint
+      use_position_interface: true
+      use_sim_time: true

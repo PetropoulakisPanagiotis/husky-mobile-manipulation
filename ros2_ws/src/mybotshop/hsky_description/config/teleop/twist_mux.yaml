@@ -1,0 +1,47 @@
+/**/twist_mux:
+  ros__parameters:
+    # The simulator launcher supplies the runtime clock.
+
+    topics:
+      # Navigation output after Collision Monitor and the release limiter.
+      navigation:
+        topic: "navigation_controller/cmd_vel"
+        timeout: 0.50
+        priority: 10
+
+      # Generic/direct Twist input for testing or external controllers.
+      direct_cmd_vel:
+        topic: "cmd_vel"
+        timeout: 0.25
+        priority: 40
+
+      # Simulator GUI teleop.
+      gazebo_gui:
+        topic: "gazebo_teleop/cmd_vel"
+        timeout: 0.25
+        priority: 50
+
+      # Optional keyboard teleop.
+      keyboard:
+        topic: "keyboard_teleop/cmd_vel"
+        timeout: 0.25
+        priority: 100
+
+      # Optional joystick input.
+      joystick:
+        topic: "joy_teleop/cmd_vel"
+        timeout: 0.25
+        priority: 150
+
+      # Optional zero-velocity input.
+      safety_zero:
+        topic: "safety/cmd_vel"
+        timeout: 0.20
+        priority: 200
+
+    locks:
+      # Optional ROS lock above every velocity source.
+      e_stop:
+        topic: "platform/emergency_stop"
+        timeout: 0.0
+        priority: 255

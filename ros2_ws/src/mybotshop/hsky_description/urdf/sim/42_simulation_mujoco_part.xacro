@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="hsky_mujoco_control" params="use_manipulator_control xarm_dynamics_file">
+    <!-- One hardware system owns the simulation state for the whole robot. -->
+    <ros2_control name="MujocoSystem" type="system">
+      <hardware>
+        <plugin>mujoco_ros2_control/MujocoSystemInterface</plugin>
+      </hardware>
+      <xacro:hsky_platform_control_joints />
+      <xacro:if value="${use_manipulator_control}">
+        <xacro:hsky_xarm6_control_joints
+          prefix="arm_"
+          xarm_dynamics_file="${xarm_dynamics_file}"
+          position_only="true" />
+        <!-- The MJCF couples the follower joints; only the driven joint exports an interface. -->
+        <xacro:hsky_gripper_finger_control_joint prefix="gripper_" />
+      </xacro:if>
+    </ros2_control>
+  </xacro:macro>
+</robot>

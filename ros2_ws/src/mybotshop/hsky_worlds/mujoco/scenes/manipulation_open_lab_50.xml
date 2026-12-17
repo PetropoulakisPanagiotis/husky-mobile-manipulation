@@ -1,0 +1,155 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujocoinclude>
+  <worldbody>
+    <geom name="floor" type="plane" pos="0 0 0" size="30 30 0.1" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.2 0.25 0.3 1" />
+    <geom name="wall_w" type="box" pos="-25.075 0 0.75" size="0.075 25 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_e" type="box" pos="25.075 0 0.75" size="0.075 25 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_s" type="box" pos="0 -25.075 0.75" size="25.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_n" type="box" pos="0 25.075 0.75" size="25.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <light name="scene_light" type="directional" pos="0 0 3" dir="0 0 -1" />
+    <geom name="station_01_source_top" type="box" pos="-16 -17.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_01_source_leg0" type="box" pos="-16.245 -18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_01_source_leg1" type="box" pos="-16.245 -17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_01_source_leg2" type="box" pos="-15.755 -18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_01_source_leg3" type="box" pos="-15.755 -17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="station_01_source_object1_link" pos="-16.16 -18.02 0.501">
+      <freejoint name="station_01_source_object1_joint" />
+      <geom name="station_01_source_object1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="station_01_source_object2_link" pos="-16.16 -17.8 0.501">
+      <freejoint name="station_01_source_object2_joint" />
+      <geom name="station_01_source_object2" type="box" size="0.025 0.015 0.02" mass="0.03" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <body name="station_01_source_object3_link" pos="-16.16 -17.58 0.496">
+      <freejoint name="station_01_source_object3_joint" />
+      <geom name="station_01_source_object3" type="box" size="0.03 0.02 0.015" mass="0.04" condim="4" friction="1.2 0.02" rgba="0.18 0.48 0.9 1" />
+    </body>
+    <geom name="station_01_destination_top" type="box" pos="-16 -14.2 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_01_destination_leg0" type="box" pos="-16.245 -14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_01_destination_leg1" type="box" pos="-16.245 -13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_01_destination_leg2" type="box" pos="-15.755 -14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_01_destination_leg3" type="box" pos="-15.755 -13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_02_source_top" type="box" pos="-16 -1.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_02_source_leg0" type="box" pos="-16.245 -2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_02_source_leg1" type="box" pos="-16.245 -1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_02_source_leg2" type="box" pos="-15.755 -2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_02_source_leg3" type="box" pos="-15.755 -1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="station_02_source_object1_link" pos="-16.16 -2.02 0.501">
+      <freejoint name="station_02_source_object1_joint" />
+      <geom name="station_02_source_object1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="station_02_source_object2_link" pos="-16.16 -1.8 0.501">
+      <freejoint name="station_02_source_object2_joint" />
+      <geom name="station_02_source_object2" type="box" size="0.025 0.015 0.02" mass="0.03" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <body name="station_02_source_object3_link" pos="-16.16 -1.58 0.496">
+      <freejoint name="station_02_source_object3_joint" />
+      <geom name="station_02_source_object3" type="box" size="0.03 0.02 0.015" mass="0.04" condim="4" friction="1.2 0.02" rgba="0.18 0.48 0.9 1" />
+    </body>
+    <geom name="station_02_destination_top" type="box" pos="-16 1.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_02_destination_leg0" type="box" pos="-16.245 1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_02_destination_leg1" type="box" pos="-16.245 2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_02_destination_leg2" type="box" pos="-15.755 1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_02_destination_leg3" type="box" pos="-15.755 2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_03_source_top" type="box" pos="-16 14.2 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_03_source_leg0" type="box" pos="-16.245 13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_03_source_leg1" type="box" pos="-16.245 14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_03_source_leg2" type="box" pos="-15.755 13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_03_source_leg3" type="box" pos="-15.755 14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="station_03_source_object1_link" pos="-16.16 13.98 0.501">
+      <freejoint name="station_03_source_object1_joint" />
+      <geom name="station_03_source_object1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="station_03_source_object2_link" pos="-16.16 14.2 0.501">
+      <freejoint name="station_03_source_object2_joint" />
+      <geom name="station_03_source_object2" type="box" size="0.025 0.015 0.02" mass="0.03" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <body name="station_03_source_object3_link" pos="-16.16 14.42 0.496">
+      <freejoint name="station_03_source_object3_joint" />
+      <geom name="station_03_source_object3" type="box" size="0.03 0.02 0.015" mass="0.04" condim="4" friction="1.2 0.02" rgba="0.18 0.48 0.9 1" />
+    </body>
+    <geom name="station_03_destination_top" type="box" pos="-16 17.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_03_destination_leg0" type="box" pos="-16.245 17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_03_destination_leg1" type="box" pos="-16.245 18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_03_destination_leg2" type="box" pos="-15.755 17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_03_destination_leg3" type="box" pos="-15.755 18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_04_source_top" type="box" pos="16 -17.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_04_source_leg0" type="box" pos="15.755 -18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_04_source_leg1" type="box" pos="15.755 -17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_04_source_leg2" type="box" pos="16.245 -18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_04_source_leg3" type="box" pos="16.245 -17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="station_04_source_object1_link" pos="15.84 -18.02 0.501">
+      <freejoint name="station_04_source_object1_joint" />
+      <geom name="station_04_source_object1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="station_04_source_object2_link" pos="15.84 -17.8 0.501">
+      <freejoint name="station_04_source_object2_joint" />
+      <geom name="station_04_source_object2" type="box" size="0.025 0.015 0.02" mass="0.03" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <body name="station_04_source_object3_link" pos="15.84 -17.58 0.496">
+      <freejoint name="station_04_source_object3_joint" />
+      <geom name="station_04_source_object3" type="box" size="0.03 0.02 0.015" mass="0.04" condim="4" friction="1.2 0.02" rgba="0.18 0.48 0.9 1" />
+    </body>
+    <geom name="station_04_destination_top" type="box" pos="16 -14.2 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_04_destination_leg0" type="box" pos="15.755 -14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_04_destination_leg1" type="box" pos="15.755 -13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_04_destination_leg2" type="box" pos="16.245 -14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_04_destination_leg3" type="box" pos="16.245 -13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_05_source_top" type="box" pos="16 -1.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_05_source_leg0" type="box" pos="15.755 -2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_05_source_leg1" type="box" pos="15.755 -1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_05_source_leg2" type="box" pos="16.245 -2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_05_source_leg3" type="box" pos="16.245 -1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="station_05_source_object1_link" pos="15.84 -2.02 0.501">
+      <freejoint name="station_05_source_object1_joint" />
+      <geom name="station_05_source_object1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="station_05_source_object2_link" pos="15.84 -1.8 0.501">
+      <freejoint name="station_05_source_object2_joint" />
+      <geom name="station_05_source_object2" type="box" size="0.025 0.015 0.02" mass="0.03" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <body name="station_05_source_object3_link" pos="15.84 -1.58 0.496">
+      <freejoint name="station_05_source_object3_joint" />
+      <geom name="station_05_source_object3" type="box" size="0.03 0.02 0.015" mass="0.04" condim="4" friction="1.2 0.02" rgba="0.18 0.48 0.9 1" />
+    </body>
+    <geom name="station_05_destination_top" type="box" pos="16 1.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_05_destination_leg0" type="box" pos="15.755 1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_05_destination_leg1" type="box" pos="15.755 2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_05_destination_leg2" type="box" pos="16.245 1.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_05_destination_leg3" type="box" pos="16.245 2.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_06_source_top" type="box" pos="16 14.2 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_06_source_leg0" type="box" pos="15.755 13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_06_source_leg1" type="box" pos="15.755 14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_06_source_leg2" type="box" pos="16.245 13.88 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_06_source_leg3" type="box" pos="16.245 14.52 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <body name="station_06_source_object1_link" pos="15.84 13.98 0.501">
+      <freejoint name="station_06_source_object1_joint" />
+      <geom name="station_06_source_object1" type="box" size="0.02 0.02 0.02" mass="0.02" condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1" />
+    </body>
+    <body name="station_06_source_object2_link" pos="15.84 14.2 0.501">
+      <freejoint name="station_06_source_object2_joint" />
+      <geom name="station_06_source_object2" type="box" size="0.025 0.015 0.02" mass="0.03" condim="4" friction="1.2 0.02" rgba="0.24 0.55 0.47 1" />
+    </body>
+    <body name="station_06_source_object3_link" pos="15.84 14.42 0.496">
+      <freejoint name="station_06_source_object3_joint" />
+      <geom name="station_06_source_object3" type="box" size="0.03 0.02 0.015" mass="0.04" condim="4" friction="1.2 0.02" rgba="0.18 0.48 0.9 1" />
+    </body>
+    <geom name="station_06_destination_top" type="box" pos="16 17.8 0.46" size="0.3 0.375 0.02" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.52 0.36 0.22 1" />
+    <geom name="station_06_destination_leg0" type="box" pos="15.755 17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_06_destination_leg1" type="box" pos="15.755 18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_06_destination_leg2" type="box" pos="16.245 17.48 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="station_06_destination_leg3" type="box" pos="16.245 18.12 0.22" size="0.035 0.035 0.22" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.28 0.28 0.28 1" />
+    <geom name="crate_01" type="box" pos="-21 -8 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="crate_02" type="box" pos="-21 8 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="crate_03" type="box" pos="21 -8 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="crate_04" type="box" pos="21 8 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="crate_05" type="box" pos="-6 -19 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="crate_06" type="box" pos="6 19 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="crate_07" type="box" pos="-6 19 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="crate_08" type="box" pos="6 -19 0.425" size="0.45 0.45 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.68 0.48 0.3 1" />
+    <geom name="bench_01" type="box" pos="-8 -11 0.425" size="0.65 0.4 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="bench_02" type="box" pos="8 11 0.425" size="0.65 0.4 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="bench_03" type="box" pos="-8 11 0.425" size="0.65 0.4 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="bench_04" type="box" pos="8 -11 0.425" size="0.65 0.4 0.425" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+  </worldbody>
+</mujocoinclude>

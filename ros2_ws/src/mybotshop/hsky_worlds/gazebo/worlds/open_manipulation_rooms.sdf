@@ -1,0 +1,2547 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.8">
+  <world name="open_manipulation_rooms">
+    <physics name="physics" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="libignition-gazebo-physics-system.so" name="ignition::gazebo::systems::Physics" />
+    <plugin filename="libignition-gazebo-user-commands-system.so" name="ignition::gazebo::systems::UserCommands" />
+    <plugin filename="libignition-gazebo-scene-broadcaster-system.so" name="ignition::gazebo::systems::SceneBroadcaster" />
+    <plugin filename="libignition-gazebo-sensors-system.so" name="ignition::gazebo::systems::Sensors" />
+    <plugin filename="libignition-gazebo-imu-system.so" name="ignition::gazebo::systems::Imu" />
+    <light name="sun" type="directional">
+      <pose>0 0 5 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <direction>-0.4 0.2 -1</direction>
+    </light>
+    <model name="floor">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.2 0.25 0.3 1</ambient>
+            <diffuse>0.2 0.25 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_w">
+      <static>true</static>
+      <pose>-8.075 0 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.150 18 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.150 18 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_e">
+      <static>true</static>
+      <pose>16.075 0 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.150 18 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.150 18 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_s">
+      <static>true</static>
+      <pose>4 -9.075 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>24.30 0.150 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>24.30 0.150 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="wall_n">
+      <static>true</static>
+      <pose>4 9.075 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>24.30 0.150 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>24.30 0.150 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="partition_a_s">
+      <static>true</static>
+      <pose>1 -5.25 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.150 7.50 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.150 7.50 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="partition_a_n">
+      <static>true</static>
+      <pose>1 5.25 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.150 7.50 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.150 7.50 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="partition_b_s">
+      <static>true</static>
+      <pose>8 -6.5 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.150 5.0 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.150 5.0 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="partition_b_n">
+      <static>true</static>
+      <pose>8 4 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.150 10 1.50</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.150 10 1.50</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.5 0.54 0.58 1</ambient>
+            <diffuse>0.5 0.54 0.58 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_1_top">
+      <static>true</static>
+      <pose>-5 -5 0.46 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.52 0.36 0.22 1</ambient>
+            <diffuse>0.52 0.36 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_1_leg0">
+      <static>true</static>
+      <pose>-5.245 -5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_1_leg1">
+      <static>true</static>
+      <pose>-5.245 -4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_1_leg2">
+      <static>true</static>
+      <pose>-4.755 -5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_1_leg3">
+      <static>true</static>
+      <pose>-4.755 -4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_2_top">
+      <static>true</static>
+      <pose>-5 5 0.46 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.52 0.36 0.22 1</ambient>
+            <diffuse>0.52 0.36 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_2_leg0">
+      <static>true</static>
+      <pose>-5.245 4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_2_leg1">
+      <static>true</static>
+      <pose>-5.245 5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_2_leg2">
+      <static>true</static>
+      <pose>-4.755 4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_2_leg3">
+      <static>true</static>
+      <pose>-4.755 5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_3_top">
+      <static>true</static>
+      <pose>4 -5 0.46 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.52 0.36 0.22 1</ambient>
+            <diffuse>0.52 0.36 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_3_leg0">
+      <static>true</static>
+      <pose>3.755 -5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_3_leg1">
+      <static>true</static>
+      <pose>3.755 -4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_3_leg2">
+      <static>true</static>
+      <pose>4.245 -5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_3_leg3">
+      <static>true</static>
+      <pose>4.245 -4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_4_top">
+      <static>true</static>
+      <pose>5 5 0.46 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.52 0.36 0.22 1</ambient>
+            <diffuse>0.52 0.36 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_4_leg0">
+      <static>true</static>
+      <pose>4.755 4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_4_leg1">
+      <static>true</static>
+      <pose>4.755 5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_4_leg2">
+      <static>true</static>
+      <pose>5.245 4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_4_leg3">
+      <static>true</static>
+      <pose>5.245 5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_5_top">
+      <static>true</static>
+      <pose>12 -5 0.46 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.52 0.36 0.22 1</ambient>
+            <diffuse>0.52 0.36 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_5_leg0">
+      <static>true</static>
+      <pose>11.755 -5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_5_leg1">
+      <static>true</static>
+      <pose>11.755 -4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_5_leg2">
+      <static>true</static>
+      <pose>12.245 -5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_5_leg3">
+      <static>true</static>
+      <pose>12.245 -4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_6_top">
+      <static>true</static>
+      <pose>12 5 0.46 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.6 0.750 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.52 0.36 0.22 1</ambient>
+            <diffuse>0.52 0.36 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_6_leg0">
+      <static>true</static>
+      <pose>11.755 4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_6_leg1">
+      <static>true</static>
+      <pose>11.755 5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_6_leg2">
+      <static>true</static>
+      <pose>12.245 4.68 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_6_leg3">
+      <static>true</static>
+      <pose>12.245 5.32 0.22 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.070 0.070 0.44</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.28 0.28 0.28 1</ambient>
+            <diffuse>0.28 0.28 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="room_crate_1">
+      <static>true</static>
+      <pose>-5 0 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.48 0.3 1</ambient>
+            <diffuse>0.68 0.48 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="room_crate_2">
+      <static>true</static>
+      <pose>-2 6 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.48 0.3 1</ambient>
+            <diffuse>0.68 0.48 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="room_crate_3">
+      <static>true</static>
+      <pose>4 0 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.48 0.3 1</ambient>
+            <diffuse>0.68 0.48 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="room_crate_4">
+      <static>true</static>
+      <pose>5.5 -2.5 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.48 0.3 1</ambient>
+            <diffuse>0.68 0.48 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="room_crate_5">
+      <static>true</static>
+      <pose>12 0 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.48 0.3 1</ambient>
+            <diffuse>0.68 0.48 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="room_crate_6">
+      <static>true</static>
+      <pose>13.7 2.5 0.375 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.70 0.70 0.750</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.68 0.48 0.3 1</ambient>
+            <diffuse>0.68 0.48 0.3 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_1_cube0">
+      <static>false</static>
+      <pose>-5 -5.12 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.24 0.03 1</ambient>
+            <diffuse>1 0.24 0.03 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_1_cube1">
+      <static>false</static>
+      <pose>-5 -4.88 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.24 0.55 0.47 1</ambient>
+            <diffuse>0.24 0.55 0.47 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_2_cube0">
+      <static>false</static>
+      <pose>-5 4.88 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.24 0.03 1</ambient>
+            <diffuse>1 0.24 0.03 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_2_cube1">
+      <static>false</static>
+      <pose>-5 5.12 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.24 0.55 0.47 1</ambient>
+            <diffuse>0.24 0.55 0.47 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_3_cube0">
+      <static>false</static>
+      <pose>4 -5.12 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.24 0.03 1</ambient>
+            <diffuse>1 0.24 0.03 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_3_cube1">
+      <static>false</static>
+      <pose>4 -4.88 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.24 0.55 0.47 1</ambient>
+            <diffuse>0.24 0.55 0.47 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_4_cube0">
+      <static>false</static>
+      <pose>5 4.88 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.24 0.03 1</ambient>
+            <diffuse>1 0.24 0.03 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_4_cube1">
+      <static>false</static>
+      <pose>5 5.12 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.24 0.55 0.47 1</ambient>
+            <diffuse>0.24 0.55 0.47 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_5_cube0">
+      <static>false</static>
+      <pose>12 -5.12 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.24 0.03 1</ambient>
+            <diffuse>1 0.24 0.03 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_5_cube1">
+      <static>false</static>
+      <pose>12 -4.88 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.24 0.55 0.47 1</ambient>
+            <diffuse>0.24 0.55 0.47 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_6_cube0">
+      <static>false</static>
+      <pose>12 4.88 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>1 0.24 0.03 1</ambient>
+            <diffuse>1 0.24 0.03 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="table_6_cube1">
+      <static>false</static>
+      <pose>12 5.12 0.501 0 0 0</pose>
+      <link name="link">
+        <inertial>
+          <mass>0.02</mass>
+          <inertia>
+            <ixx>0.000005333333333333333333333333333</ixx>
+            <iyy>0.000005333333333333333333333333333</iyy>
+            <izz>0.000005333333333333333333333333333</izz>
+            <ixy>0</ixy>
+            <ixz>0</ixz>
+            <iyz>0</iyz>
+          </inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.2</mu>
+                <mu2>1.2</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>0.04 0.04 0.04</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.24 0.55 0.47 1</ambient>
+            <diffuse>0.24 0.55 0.47 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

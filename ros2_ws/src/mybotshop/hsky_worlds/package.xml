@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>hsky_worlds</name>
+  <version>0.1.0</version>
+  <description>Paired Husky navigation and manipulation environments for Gazebo and MuJoCo.</description>
+  <maintainer email="PetropoulakisPanagiotis@users.noreply.github.com">Panagiotis Petropoulakis</maintainer>
+  <license file="LICENSE">MIT</license>
+  <author>Panagiotis Petropoulakis</author>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-yaml</test_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

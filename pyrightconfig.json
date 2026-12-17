@@ -1,0 +1,6 @@
+{
+    "extraPaths": [
+        "ros2_ws/src/mybotshop/hsky_moveit_config",
+        "ros2_ws/src/autonomy/navigation_demo/src"
+    ]
+}

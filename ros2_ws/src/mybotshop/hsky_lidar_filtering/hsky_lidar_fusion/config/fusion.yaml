@@ -1,0 +1,28 @@
+# Native ROS parameters for Gazebo and MuJoCo. Namespace, clock selection and
+# TF remapping belong to lidar_fusion.launch.py.
+# Upstream nodes remove robot returns; downstream Obstacle Filtering owns
+# Envelope rejection, ROI, Height and centroid Voxel II.
+
+/**/lidar_fusion:
+  ros__parameters:
+    # Both inputs must be sensor_msgs/msg/PointCloud2.
+    ouster_topic: sensors/lidar/ouster/points_downsampled
+    hokuyo_topic: sensors/lidar/hokuyo/points_self_filtered
+    output_topic: sensors/lidar/fused/points_merged
+    target_frame: base_footprint
+    fixed_frame: odom
+
+    # ApproximateTime pairing policy.
+    sync_queue_size: 10
+    sync_slop_sec: 0.06
+
+    # Time-aware TF alignment and input timestamp limits.
+    tf_timeout_sec: 0.10
+    max_input_age_sec: 0.5
+    max_future_skew_sec: 0.10
+
+    # Refreshed only after successful fused-cloud publication.
+    watchdog:
+      enabled: true
+      timeout_sec: 0.5
+      check_rate_hz: 10.0

@@ -1,0 +1,44 @@
+# Lightweight terminal topic-rate monitor.
+#
+# Change the namespace ONCE here; topic entries stay short and readable.
+# The table also strips this namespace from absolute topic names by default.
+#
+# refresh_period_sec:
+#   How often the terminal table is refreshed. Use 1.0 for live debugging or
+#   5.0 for quieter monitoring.
+#
+# window_sec:
+#   Rolling wall-clock window used for the Hz estimate. Keeping this longer
+#   than the refresh period makes the displayed rate less noisy.
+#
+# redraw_table:
+#   true  -> when run directly in a terminal, overwrite the previous table
+#            instead of continuously adding lines.
+#   false -> print a new table every refresh period.
+#
+# NOTE: The monitor uses raw serialized subscriptions, so PointCloud2 payloads
+# are not deserialized in Python. It still creates real DDS subscriptions, so
+# monitor only the topics you need on resource-constrained hardware.
+
+/**/topic_rate_monitor:
+  ros__parameters:
+    # Prefix of the watched robot Topics; the monitor Node's namespace is set by Launch/CLI.
+    namespace: husky
+
+    refresh_period_sec: 1.0
+    window_sec: 5.0
+    stale_after_sec: 2.0
+    discovery_period_sec: 1.0
+
+    redraw_table: true
+    strip_namespace: true
+    topic_column_width: 48
+
+    topics:
+      - sensors/lidar/ouster/points_raw
+      - sensors/lidar/ouster/points_self_filtered
+      - sensors/lidar/ouster/points_downsampled
+      - sensors/lidar/hokuyo/scan_raw
+      - sensors/lidar/hokuyo/points_self_filtered
+      - sensors/lidar/fused/points_merged
+      - sensors/lidar/fused/points_obstacles

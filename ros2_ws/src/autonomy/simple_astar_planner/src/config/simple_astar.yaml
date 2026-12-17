@@ -1,0 +1,116 @@
+simple_astar_planner_node:
+  ros__parameters:
+    global_frame: map
+    robot_frame: base_footprint
+
+    # OccupancyGrid source mode:
+    #   octomap  -> octomap_grid_topic only
+    #   mola     -> mola_grid_topic only
+    #   saved    -> saved_grid_topic only
+    #   combined -> OctoMap + saved map simultaneously
+    #
+    # combined fusion policy:
+    #   - an explicit occupied cell from either map wins;
+    #   - unknown in one map does not erase known information from the other;
+    #   - cells unknown in both remain unknown and then follow unknown_is_obstacle.
+    # The OctoMap grid geometry remains the planning-grid geometry.
+    grid_source: octomap
+
+    octomap_grid_topic: navigation/octomap/projected_map
+    mola_grid_topic: mola/occupancy_grid
+    saved_grid_topic: mrpt_map/map_gridmap
+
+    planner_service: simple_astar_planner_node/make_plan_to
+
+    # Dynamic sources must be fresh. "saved" is treated as static. In
+    # combined mode the OctoMap source owns the freshness check while the saved
+    # source is static/transient-local.
+    grid_max_age_sec: 2.0
+    robot_tf_max_age_sec: 0.5
+
+    occupancy_threshold: 50
+    unknown_is_obstacle: false
+
+    # Hard footprint is injected from hsky_robot_envelope robot_envelope.yaml at launch.
+
+    # ------------------------------------------------------------------
+    # A* search collision model
+    # ------------------------------------------------------------------
+    # circle:
+    #   Fastest and orientation independent.
+    #
+    # rectangle:
+    #   Uses the asymmetric Husky rectangle at the 8 A* edge headings
+    #   (0/45/90/... deg). This is less conservative in narrow passages.
+    #   It is still only a SEARCH approximation because yaw is not part of
+    #   the A* state. The final arbitrary-yaw swept-rectangle check below
+    #   remains the authoritative safety admission.
+    search_collision_model: rectangle   # circle | rectangle
+
+    # Circle mode only:
+    #
+    # -1.0 = automatic conservative radius:
+    #   max(hypot(footprint vertex)) + search_inflation_margin
+    #
+    # For this Husky the circumscribed radius is about 0.774 m.
+    #
+    # You may instead set an explicit candidate-search radius, e.g. 0.48 m.
+    # If you use a radius smaller than the circumscribed radius, KEEP the final
+    # swept-rectangle validation enabled.
+    search_circle_radius: -1.0
+    search_inflation_margin: 0.0
+
+    # Rectangle mode only:
+    # Extra clearance added to front/rear/left/right during A* search.
+    search_rectangle_padding: 0.0
+
+    allow_diagonal: true
+    prevent_diagonal_corner_cutting: true
+
+    # LOS removes staircase/grid artifacts after A*.
+    enable_line_of_sight_simplification: true
+
+    # Optional corner smoothing after LOS.
+    #
+    # Chaikin rounds corners without spline overshoot and preserves the first
+    # and last point. The smoothed path is collision-checked afterward.
+    # If it is unsafe, the planner retries the unsmoothed LOS path.
+    path_smoothing_enabled: true
+    path_smoothing_method: chaikin
+    path_smoothing_iterations: 3
+    path_smoothing_weight: 0.25
+    path_smoothing_fallback_to_unsmoothed: true
+
+    # Final output sampling sent toward the controller.
+    output_path_spacing: 0.05
+
+    # ------------------------------------------------------------------
+    # Final safety admission
+    # ------------------------------------------------------------------
+    # KEEP THIS TRUE for both:
+    #   - rectangle search mode
+    #   - reduced explicit circle radius
+    #   - smoothing
+    #
+    # The final checker uses the actual asymmetric Husky rectangle at arbitrary
+    # yaw and sweeps it through every translation + rotation on the final path.
+    final_footprint_validation_enabled: true
+
+    collision_check_max_translation_step: 0.025  # [m]
+    collision_check_max_rotation_step: 0.05      # [rad] ~= 2.9 deg
+
+    # Current GlobalPlanManager terminal convention:
+    # executable planner endpoint P + exact requested goal G appended afterward.
+    append_exact_goal: true
+    max_exact_goal_append_distance: 0.075
+
+    # End-to-end service budget.
+    # If rectangle mode starts hitting PLANNING_TIMEOUT on your map, increase
+    # this together with GlobalPlanManager's planner_response_timeout_sec.
+    max_planning_time_sec: 5.0
+    max_expansions: 700000
+
+    # Re-read map->base_footprint immediately before final admission.
+    final_start_pose_recheck_enabled: true
+    final_start_pose_max_translation_change: 0.25
+    final_start_pose_max_yaw_change: 0.35

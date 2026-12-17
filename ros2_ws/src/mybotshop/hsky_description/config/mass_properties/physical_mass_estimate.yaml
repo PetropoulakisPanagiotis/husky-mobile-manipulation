@@ -1,0 +1,35 @@
+# Optional offline COM comparison for the current uniform lightweight URDF only.
+# Physical URDF is preferred; this does not change simulator inertials.
+# Retains the installed basket/divider/lid selection and local COM offsets.
+description: Restore physical-reference accessory masses for offline COM only
+mass_scales:
+  arm_link_base: 10000.0
+  arm_link1: 10000.0
+  arm_link2: 10000.0
+  arm_link3: 10000.0
+  arm_link4: 10000.0
+  arm_link5: 10000.0
+  arm_link6: 10000.0
+  gripper_adapter_link: 10000.0
+  gripper_robotiq_140_base_link: 10000.0
+  gripper_left_outer_knuckle: 10000.0
+  gripper_left_outer_finger: 10000.0
+  gripper_left_inner_knuckle: 10000.0
+  gripper_left_inner_finger: 10000.0
+  gripper_right_outer_knuckle: 10000.0
+  gripper_right_outer_finger: 10000.0
+  gripper_right_inner_knuckle: 10000.0
+  gripper_right_inner_finger: 10000.0
+  wrist_camera_bracket_link: 10000.0
+  wrist_camera_mount_link: 10000.0
+  wrist_camera_sensor_link: 10000.0
+  top_frame_link: 10000.0
+  ouster_stand_link: 10000.0
+  ouster_brace_link: 10000.0
+  ouster_ped_link: 10000.0
+  ouster_link: 10000.0
+  front_hokuyo_link: 10000.0
+  front_storage_box_link: 10000.0
+  basket_camera_bracket_link: 10000.0
+  basket_camera_mount_link: 10000.0
+  basket_camera_sensor_link: 10000.0

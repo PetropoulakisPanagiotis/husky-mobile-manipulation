@@ -1,0 +1,16 @@
+# TF-only simulated pose for use_manipulator_control:=false.
+#
+# These arm values match the current xArm dynamics/default initial_value values.
+# IMPORTANT: this is only geometrically valid while Gazebo keeps the arm at
+# these positions. If the uncontrolled simulated arm moves under physics,
+# disable this frozen publisher and bridge/publish the true Gazebo joint state.
+/**:
+  ros__parameters:
+    publish_rate_hz: 20.0
+    arm_joint1:  0.0
+    arm_joint2: -1.39626
+    arm_joint3: -0.977384
+    arm_joint4:  0.0
+    arm_joint5:  2.44346
+    arm_joint6:  0.0
+    gripper_finger_joint: 0.0

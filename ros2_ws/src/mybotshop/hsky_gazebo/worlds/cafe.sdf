@@ -1,0 +1,228 @@
+<?xml version='1.0' encoding='ASCII'?>
+<sdf version='1.8'>
+  <world name='warehouse'>
+    <!--Choose Physics Engine-->
+    <physics name="default" type="ode">
+      <max_step_size>0.003</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin name='ignition::gazebo::systems::Physics' filename='libignition-gazebo-physics-system.so'/>
+    <!--User Command Interface-->
+    <plugin name='ignition::gazebo::systems::UserCommands' filename='libignition-gazebo-user-commands-system.so'/>
+    <!--Scene Broadcaster-->
+    <plugin name='ignition::gazebo::systems::SceneBroadcaster' filename='libignition-gazebo-scene-broadcaster-system.so'/>
+    
+    
+    <!--Sensorsystem-->
+    <plugin name="ignition::gazebo::systems::Sensors" filename="libignition-gazebo-sensors-system.so">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin name="ignition::gazebo::systems::Imu" filename="libignition-gazebo-imu-system.so"/>
+    <plugin name="ignition::gazebo::systems::NavSat" filename="libignition-gazebo-navsat-system.so"/>
+    <plugin name="ignition::gazebo::systems::Magnetometer" filename="libignition-gazebo-magnetometer-system.so" />
+    <plugin name="ignition::gazebo::systems::Contact" filename="libignition-gazebo-contact-system.so"/>
+    
+
+    <plugin filename="libDynamicLinkPlugin.so" name="DynamicLinkPlugin"/>
+   
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 25 0 0 0</pose>
+      <intensity>1.35</intensity>
+      <diffuse>1.0 0.94 0.82 1</diffuse>
+      <specular>0.25 0.25 0.22 1</specular>
+      <attenuation>
+        <range>2000</range>
+        <constant>1.0</constant>
+        <linear>0.0</linear>
+        <quadratic>0.0</quadratic>
+      </attenuation>
+      <direction>-0.65 -0.35 -0.55</direction>
+    </light>
+
+    <gravity>0 0 -9.81</gravity>
+    <scene>
+      <ambient>0.45 0.45 0.45 1</ambient>
+      <background>0.7 0.8 0.9 1</background>
+      <shadows>0</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>-22.986687</latitude_deg>
+      <longitude_deg>-43.202501</longitude_deg>
+      <elevation>0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+
+
+    <model name='ground_plane'>
+      <static>true</static>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <plane>
+              <normal>0.0 0.0 1</normal>
+              <size>1 1</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <torsional>
+                <coefficient>1.5</coefficient>
+                <use_patch_radius>true</use_patch_radius>
+                <surface_radius>0.04</surface_radius>
+                <ode>
+                  <slip>0.0</slip>
+                </ode>
+              </torsional>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+                <slip1>0.0</slip1>
+                <slip2>0.0</slip2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+      </link>
+      <pose>0 0 0 0 0 0</pose>
+    </model>
+
+    <!-- Base -->
+    <include>
+      <uri>
+        https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/cafe
+      </uri>
+      <name>warehouse</name>
+      <pose>0 0 -0.1 0 0 0</pose>
+    </include>
+    
+    
+   <!--
+    <include>
+      <name>box_1</name>
+      <uri>hsky_description/meshes/accessories/box.sdf</uri>
+      <pose>0.95 0.0 0.5  0 0 0</pose>
+    </include>
+    
+
+    <include>
+      <name>box_2</name>
+      <uri>hsky_description/meshes/accessories/box.sdf</uri>
+
+      <pose>2.5 -1.5 0.5  0 0 0</pose>
+    </include>
+    -->
+    
+    <include>
+      <uri>
+        https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/office%20desk
+      </uri>
+      <name>desk_1</name>
+      <pose>0 -5.0 0.15 0 0 0</pose>
+    </include>
+    
+    <include>
+        <uri>
+          https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/office%20desk
+        </uri>
+        <name>desk_2</name>
+        <pose>2 2.0 0.15 0 0 0</pose>
+      </include>
+      
+      <include>
+        <uri>
+          https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/office%20chair
+        </uri>
+        <name>chair_1</name>
+        <pose>1.5 -5.0 0.15 0 0 0</pose>
+      </include>
+      
+    <include>
+        <uri>
+          https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/office%20chair
+        </uri>
+        <name>chair_2</name>
+        <pose>-1.5 -5.0 0.15 0 0 0</pose>
+      </include>
+      
+    <include>
+        <uri>
+          https://fuel.ignitionrobotics.org/1.0/OpenRobotics/models/office%20chair
+        </uri>
+        <name>chair_3</name>
+        <pose>0.0 -8.5 0.15 0 0 0</pose>
+      </include>
+    
+
+      <!--
+      <include>
+        <uri>
+        https://fuel.gazebosim.org/1.0/OpenRobotics/models/MaleVisitorOnPhone
+        </uri>
+        <name>person_1</name>
+        <pose>0 -1.0 0.15 0 0 0</pose>
+      </include>
+      -->
+ 
+      <!--
+      <actor name="actor_walking">
+        <skin>
+          <filename>https://fuel.gazebosim.org/1.0/Mingfei/models/actor/tip/files/meshes/walk.dae</filename>
+          <scale>1.0</scale>
+        </skin>
+        <animation name='walk'>
+          <filename>https://fuel.gazebosim.org/1.0/Mingfei/models/actor/tip/files/meshes/walk.dae</filename>
+        </animation>
+        <script>
+          <loop>true</loop>
+          <delay_start>0.000000</delay_start>
+          <auto_start>true</auto_start>
+          <trajectory id="0" type="walk">
+            <waypoint>
+              <time>0</time>
+              <pose>0 0 1.0 0 0 0</pose>
+            </waypoint>
+            <waypoint>
+              <time>2</time>
+              <pose>2.0 0 1.0 0 0 0</pose>
+            </waypoint>
+            <waypoint>
+              <time>2.5</time>
+              <pose>2 0 1.0 0 0 1.57</pose>
+            </waypoint>
+            <waypoint>
+              <time>4</time>
+              <pose>2 2 1.0 0 0 1.57</pose>
+            </waypoint>
+            <waypoint>
+              <time>4.5</time>
+              <pose>2 2 1.0 0 0 3.142</pose>
+            </waypoint>
+            <waypoint>
+              <time>6</time>
+              <pose>0 2 1 0 0 3.142</pose>
+            </waypoint>
+            <waypoint>
+              <time>6.5</time>
+              <pose>0 2 1 0 0 -1.57</pose>
+            </waypoint>
+            <waypoint>
+              <time>8</time>
+              <pose>0 0 1.0 0 0 -1.57</pose>
+            </waypoint>
+            <waypoint>
+              <time>8.5</time>
+              <pose>0 0 1.0 0 0 0</pose>
+            </waypoint>
+          </trajectory>
+        </script>
+      </actor>
+      --> 
+    
+  </world>
+</sdf>

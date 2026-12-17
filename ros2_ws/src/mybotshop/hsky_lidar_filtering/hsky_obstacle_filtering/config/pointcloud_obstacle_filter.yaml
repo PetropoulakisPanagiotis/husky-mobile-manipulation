@@ -1,0 +1,13 @@
+/**/pointcloud_obstacle_filter:
+  ros__parameters:
+    input_topic: sensors/lidar/fused/points_merged
+    output_topic: sensors/lidar/fused/points_obstacles
+    filter_frame: base_footprint
+    # envelope.min/max are injected from the shared robot_envelope.yaml.
+    cleanup:
+      roi:
+        enabled: true
+        min: [-3.0, -3.0, -0.5]
+        max: [5.0, 3.0, 2.5]
+      height: {enabled: true, min: 0.10, max: 2.00}
+      voxel: {enabled: true, leaf_size: 0.05, min_points: 1}

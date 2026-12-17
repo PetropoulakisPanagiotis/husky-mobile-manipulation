@@ -1,0 +1,10 @@
+<library path="adaptive_pure_pursuit_rviz_panel">
+  <class
+    name="navigation_demo/AdaptivePurePursuitPanel"
+    type="navigation_demo::AdaptivePurePursuitPanel"
+    base_class_type="rviz_common::Panel">
+    <description>
+      Controller-agnostic start/stop and tracking diagnostics for navigation controller.
+    </description>
+  </class>
+</library>

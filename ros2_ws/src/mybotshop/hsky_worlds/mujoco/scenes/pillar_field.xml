@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujocoinclude>
+  <worldbody>
+    <geom name="floor" type="plane" pos="0 0 0" size="0 0 0.1" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.2 0.25 0.3 1" />
+    <geom name="wall_01" type="box" pos="-2.075 0 0.75" size="0.075 6 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_02" type="box" pos="10.075 0 0.75" size="0.075 6 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_03" type="box" pos="4 -6.075 0.75" size="6.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_04" type="box" pos="4 6.075 0.75" size="6.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="pillar_1" type="cylinder" pos="2 -3 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_2" type="cylinder" pos="2 0 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_3" type="cylinder" pos="2 3 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_4" type="cylinder" pos="5 -3 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_5" type="cylinder" pos="5 0 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_6" type="cylinder" pos="5 3 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_7" type="cylinder" pos="8 -3 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_8" type="cylinder" pos="8 0 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <geom name="pillar_9" type="cylinder" pos="8 3 0.75" size="0.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.29 0.47 0.61 1" />
+    <light name="scene_light" type="directional" pos="0 0 3" />
+  </worldbody>
+</mujocoinclude>

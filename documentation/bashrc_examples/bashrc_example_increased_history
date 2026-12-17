@@ -1,0 +1,10 @@
+# Bash history settings (optional ~/.bashrc additions)
+HISTCONTROL=ignoredups
+HISTSIZE=100000
+HISTFILESIZE=200000
+HISTTIMEFORMAT='%Y-%m-%d %H:%M:%S  '
+
+shopt -s histappend cmdhist lithist
+
+# Optional: integrate `history -a; history -n` into your existing prompt hook
+# to share history across terminals. Do not overwrite an existing PROMPT_COMMAND.

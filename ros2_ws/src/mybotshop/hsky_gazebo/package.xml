@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>hsky_gazebo</name>
+  <version>1.0.0</version>
+  <description>Gazebo simulation support for the Husky platform.</description>
+  <maintainer email="PetropoulakisPanagiotis@users.noreply.github.com">Panagiotis Petropoulakis</maintainer>
+  <license file="LICENSE">MIT</license>
+  <license file="LICENSE.gripper_joint_states_for_tf">BSD-3-Clause</license>
+  <author>Panagiotis Petropoulakis</author>
+  <author>Chen Jun</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- C++ nodes and actions -->
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>control_msgs</depend>
+  <depend>trajectory_msgs</depend>
+  <depend>builtin_interfaces</depend>
+  <depend>geometry_msgs</depend>
+  <depend>hsky_sim_interfaces</depend>
+  <depend>sensor_msgs</depend>
+  <depend>urdf</depend>
+  <depend>nav2_msgs</depend>
+
+  <!-- Gazebo Fortress / Ignition C++ APIs -->
+  <depend>ignition-transport11</depend>
+  <depend>ignition-msgs8</depend>
+  <depend>ignition-math6</depend>
+  <depend>ignition-plugin</depend>
+  <depend>ignition-gazebo6</depend>
+
+  <!-- Image utility -->
+  <depend>cv_bridge</depend>
+  <depend>libopencv-dev</depend>
+
+  <!-- Local service generation -->
+  <build_depend>rosidl_default_generators</build_depend>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+
+  <!-- Dependencies used by installed launch/config files. -->
+  <exec_depend>hsky_common</exec_depend>
+  <exec_depend>hsky_worlds</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>interactive_marker_twist_server</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <depend>ros_gz_bridge</depend>
+  <exec_depend>ros_gz_image</exec_depend>
+  <exec_depend>ros_gz_interfaces</exec_depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>diff_drive_controller</exec_depend>
+  <exec_depend>gripper_controllers</exec_depend>
+  <exec_depend>ign_ros2_control</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>twist_mux</exec_depend>
+  <exec_depend>hsky_description</exec_depend>
+  <exec_depend>hsky_self_filtering_ros</exec_depend>
+  <exec_depend>hsky_robot_envelope</exec_depend>
+  <exec_depend>hsky_lidar_fusion</exec_depend>
+  <exec_depend>hsky_obstacle_filtering</exec_depend>
+  <exec_depend>robot_localization</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>tf2_msgs</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <member_of_group>rosidl_interface_packages</member_of_group>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

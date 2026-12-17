@@ -1,0 +1,71 @@
+# Shared static HSKY envelope for simulation.
+#
+# This is the single source of truth for physical dimensions and derived geometry:
+#   1) RViz envelope visualization;
+#   2) the Hokuyo attached-box self-filter;
+#   3) the navigation planning footprint; and
+#   4) defensive nominal-box filtering after Fusion.
+# Ouster uses URDF collision geometry. The nominal post-fusion check leaves
+# Ouster returns between the nominal body and the planning StopZone observable.
+# Hokuyo uses the padded local box to reject near-body returns.
+#
+# IMPORTANT:
+# - These bounds describe the static Husky/top-frame/Ouster body envelope.
+# - The manipulator and any carried payload are NOT represented by this static box.
+# - Do not treat this AABB as a complete whole-body collision model for manipulation
+#   or transport. Arm/payload collision handling must remain separate/dynamic.
+#
+# GREEN = nominal physical approximation.
+# RED   = physical envelope + self_filter margin.
+# The navigation footprint uses the separate planning margin.
+#
+# X/Y margins are symmetric.
+# The signed Z offset moves the top face. The bottom stays at bounds.zmin.
+
+robot_envelope:
+  frame_id: base_footprint
+
+  bounds:
+    xmin: -0.610
+    xmax:  0.500
+    ymin: -0.335
+    ymax:  0.335
+    zmin:  0.000
+    zmax:  1.310
+
+  margins:
+    # Padded Hokuyo sensor mask. The reference box is also visualized.
+    # Post-fusion uses nominal bounds.
+    self_filter:
+      x: 0.10
+      y: 0.125
+      z: -0.90  # Hokuyo box top = 1.310 - 0.90= 0.41 m.
+
+    # Existing hard navigation/rotation/STOP footprint: 5 cm front/rear,
+    # 7 cm each side. Planner search padding is a separate concept.
+    planning:
+      x: 0.050
+      y: 0.070
+
+  visualization:
+    nominal_box_topic: robot_envelope/bounding_box_nominal
+    margin_box_topic: robot_envelope/bounding_box_margin
+
+    nominal_footprint_topic: robot_envelope/footprint_nominal
+    margin_footprint_topic: robot_envelope/footprint_margin  # legacy self-filter topic
+    planning_footprint_topic: robot_envelope/footprint_planning
+
+    footprint_z: 0.0
+    publish_rate_hz: 2.0
+
+    nominal_color:
+      alpha: 0.35
+      red:   0.05
+      green: 1.00
+      blue:  0.05
+
+    margin_color:
+      alpha: 0.18
+      red:   1.00
+      green: 0.05
+      blue:  0.05

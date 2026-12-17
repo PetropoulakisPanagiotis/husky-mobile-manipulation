@@ -1,0 +1,38 @@
+<mujoco model="chair">
+  <compiler angle="radian" />
+  <asset>
+    <mesh name="chair" file="chair/chair.msh" inertia="shell" />
+    <material name="chair" rgba="1 1 1 1">
+      <layer role="rgb" texture="chair_rgb" />
+      <layer role="normal" texture="chair_normal" />
+      <layer role="roughness" texture="chair_roughness" />
+      <layer role="metallic" texture="chair_metallic" />
+    </material>
+    <texture name="chair_rgb" file="chair/chair_rgb.png" type="2d" />
+    <texture name="chair_normal" file="chair/chair_normal.png" type="2d" />
+    <texture name="chair_roughness" file="chair/chair_roughness.png" type="2d" />
+    <texture name="chair_metallic" file="chair/chair_metallic.png" type="2d" />
+  </asset>
+  <worldbody>
+    <body name="model">
+      <geom name="chair_visual" type="mesh" mesh="chair" material="chair" contype="0" conaffinity="0" group="1" />
+      <geom name="Box001_collision" type="box" pos="0 0.03962 0.46685" size="0.2556245 0.2891795 0.0544935" rgba="0 0 0 0" group="3" quat="0.99904822 0.043619406 0 0" />
+      <geom name="Box002_collision" type="box" pos="0 -0.200278 0.766385" size="0.2556245 0.3325565 0.0544935" rgba="0 0 0 0" group="3" quat="0.73727729 -0.67559026 0 0" />
+      <geom name="Cylinder001_collision" type="cylinder" pos="0 0 0.239577" size="0.0321281 0.1977955" rgba="0 0 0 0" group="3" />
+      <geom name="Cylinder002_collision" type="cylinder" pos="0.406934 -0.124695 0.037183" size="0.0379998 0.02920155" rgba="0 0 0 0" group="3" quat="0.70670679 0.70670938 -0.023742029 -0.023741942" />
+      <geom name="Cylinder003_collision" type="cylinder" pos="0.243918 0.348604 0.037183" size="0.0379998 0.02920155" rgba="0 0 0 0" group="3" quat="0.58792832 0.58793048 0.39286077 0.39285933" />
+      <geom name="Cylinder004_collision" type="cylinder" pos="-0.255977 0.339873 0.037183" size="0.0379998 0.02920155" rgba="0 0 0 0" group="3" quat="0.2422333 0.24223419 0.66432254 0.6643201" />
+      <geom name="Cylinder005_collision" type="cylinder" pos="-0.40242 -0.13893 0.037183" size="0.0379998 0.02920155" rgba="0 0 0 0" group="3" quat="0.19792316 0.19792388 -0.67884311 -0.67884062" />
+      <geom name="Cylinder006_collision" type="cylinder" pos="0.00739516 -0.425689 0.037183" size="0.0379998 0.02920155" rgba="0 0 0 0" group="3" quat="0.43362002 0.43362161 0.55854645 0.55854439" />
+      <geom name="Box003_collision" type="box" pos="0 -0.208233 0.12911" size="0.02522145 0.202239 0.0295304" rgba="0 0 0 0" group="3" quat="0.99938887 0.034955527 0 0" />
+      <geom name="Box004_collision" type="box" pos="-0.198041 -0.0643475 0.12911" size="0.02522145 0.202239 0.0295304" rgba="0 0 0 0" group="3" quat="0.80852172 0.028279586 -0.020546385 -0.58742723" />
+      <geom name="Box005_collision" type="box" pos="-0.122396 0.168464 0.12911" size="0.02522145 0.202239 0.0295304" rgba="0 0 0 0" group="3" quat="0.3088301 0.010801921 -0.03324466 -0.95047466" />
+      <geom name="Box006_collision" type="box" pos="0.122396 0.168464 0.12911" size="0.02522145 0.202239 0.0295304" rgba="0 0 0 0" group="3" quat="0.3088301 0.010801921 0.03324466 0.95047466" />
+      <geom name="Box007_collision" type="box" pos="0.198041 -0.0643477 0.12911" size="0.02522145 0.202239 0.0295304" rgba="0 0 0 0" group="3" quat="0.80852172 0.028279586 0.020546385 0.58742723" />
+      <geom name="Box008_collision" type="box" pos="-0.275812 -0.0026205 0.741555" size="0.13226 0.0219496 0.03296455" rgba="0 0 0 0" group="3" quat="0.46390192 0.53366018 -0.46390584 -0.53366018" />
+      <geom name="Box009_collision" type="box" pos="-0.273179 -0.0180064 0.599892" size="0.03306505 0.1404775 0.01846015" rgba="0 0 0 0" group="3" quat="0.46390192 0.53366018 -0.46390584 -0.53366018" />
+      <geom name="Box010_collision" type="box" pos="0.275965 -0.00262052 0.741555" size="0.13226 0.0219496 0.03296455" rgba="0 0 0 0" group="3" quat="0.46390192 0.53366018 0.46390584 0.53366018" />
+      <geom name="Box011_collision" type="box" pos="0.27346 -0.0180064 0.599892" size="0.03306505 0.1404775 0.01846015" rgba="0 0 0 0" group="3" quat="0.46390192 0.53366018 0.46390584 0.53366018" />
+    </body>
+  </worldbody>
+</mujoco>

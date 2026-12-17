@@ -1,0 +1,16 @@
+<mujocoinclude>
+  <extension>
+    <plugin plugin="mujoco.plugin.lidar">
+      <instance name="ouster_lidar">
+        <include file="ouster_lidar.xml"/>
+      </instance>
+      <instance name="hokuyo_lidar">
+        <include file="hokuyo_lidar.xml"/>
+      </instance>
+    </plugin>
+  </extension>
+  <sensor>
+    <plugin name="ouster" instance="ouster_lidar" objtype="site" objname="os_lidar"/>
+    <plugin name="hokuyo" instance="hokuyo_lidar" objtype="site" objname="front_hokuyo_link"/>
+  </sensor>
+</mujocoinclude>

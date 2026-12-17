@@ -1,0 +1,137 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.4
+      Cell Size: 0.5
+      Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Plane: XY
+      Plane Cell Count: 20
+      Reference Frame: base_footprint
+      Value: true
+    - Alpha: 1
+      Class: rviz_default_plugins/RobotModel
+      Collision Enabled: false
+      Description Source: Topic
+      Description Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: robot_description
+      Enabled: true
+      Name: Robot Model
+      Value: true
+      Visual Enabled: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Fused obstacles
+      Enabled: true
+      Topic: {Value: sensors/lidar/fused/points_obstacles, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 255; 185; 70
+      Style: Flat Squares
+      Size (m): 0.045
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Ouster raw
+      Enabled: false
+      Value: false
+      Topic: {Value: sensors/lidar/ouster/points_raw, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 105; 170; 235
+      Style: Points
+      Size (Pixels): 3
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Ouster self-filtered
+      Enabled: false
+      Value: false
+      Topic: {Value: sensors/lidar/ouster/points_self_filtered, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 85; 205; 255
+      Style: Points
+      Size (Pixels): 3
+    - Class: rviz_default_plugins/LaserScan
+      Name: Hokuyo raw
+      Enabled: false
+      Value: false
+      Topic: {Value: sensors/lidar/hokuyo/scan_raw, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 60; 195; 140
+      Style: Points
+      Size (Pixels): 3
+    - Class: rviz_default_plugins/LaserScan
+      Name: Hokuyo self-filtered
+      Enabled: false
+      Value: false
+      Topic: {Value: sensors/lidar/hokuyo/scan_self_filtered, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 100; 235; 175
+      Style: Points
+      Size (Pixels): 3
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Ouster collision mask
+      Enabled: false
+      Value: false
+      Topic: {Value: self_filter/ouster/collision_shapes, Reliability Policy: Reliable, Durability Policy: Transient Local, Depth: 1}
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Hokuyo collision mask
+      Enabled: false
+      Value: false
+      Topic: {Value: self_filter/hokuyo/attached_boxes, Reliability Policy: Reliable, Durability Policy: Transient Local, Depth: 1}
+    - Class: rviz_default_plugins/Axes
+      Name: Base axes
+      Enabled: true
+      Value: true
+      Reference Frame: base_footprint
+      Length: 0.25
+      Radius: 0.008
+    - Class: rviz_default_plugins/Axes
+      Name: Task axes
+      Enabled: true
+      Value: true
+      Reference Frame: arm_link_base
+      Length: 0.25
+      Radius: 0.008
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+      Value: false
+      Marker Scale: 0.25
+      Show Axes: true
+      Show Arrows: true
+      Show Names: false
+    - Class: rviz_default_plugins/Odometry
+      Name: Wheel odometry
+      Enabled: false
+      Value: false
+      Topic: {Value: platform/odom, Reliability Policy: Best Effort}
+      Keep: 50
+  Enabled: true
+  Global Options:
+    Fixed Frame: odom
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 3.2
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0.4
+      Pitch: 0.55
+      Target Frame: base_footprint
+      Yaw: 0.85
+Window Geometry:
+  Width: 1200
+  Height: 760

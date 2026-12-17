@@ -1,0 +1,7 @@
+string prompt
+---
+bool success
+string message
+string prompt
+string answer
+sensor_msgs/Image image

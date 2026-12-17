@@ -1,0 +1,203 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="hsky_platform_model" params="top_accessory:='none' front_storage_box_divider:='true'">
+    <xacro:include filename="$(find hsky_description)/urdf/model/11_platform_wheel_part.xacro" />
+    <xacro:include filename="$(find hsky_description)/urdf/model/12_platform_bumper_part.xacro" />
+    <xacro:include filename="$(find hsky_description)/urdf/model/13_top_frame.xacro" />
+    <xacro:include filename="$(find hsky_description)/urdf/model/14_front_storage_box_part.xacro" />
+    <xacro:include filename="$(find hsky_description)/urdf/model/22_sensor_basket_camera_assembly.xacro" />
+
+    <xacro:property name="M_PI" value="3.1415926535897931" />
+    <xacro:property name="wheelbase" value="0.5120" />
+    <xacro:property name="track" value="0.555" />
+    <xacro:property name="wheel_vertical_offset" value="0.03282" />
+    <xacro:property name="wheel_length" value="0.1143" />
+    <xacro:property name="wheel_radius" value="0.1651" />
+    <xacro:property name="hsky_wheel_radius" value="${wheel_radius}" scope="parent"/>
+
+    <link name="base_link"/>
+
+    <link name="base_forward_link"/>
+
+    <joint name="base_forward_to_base_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 ${M_PI}"/>
+      <parent link="base_forward_link"/>
+      <child link="base_link"/>
+    </joint>
+
+    <link name="base_body_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/vendor/clearpath_a200/base_link.stl" />
+        </geometry>
+        <material name="dark_gray" />
+      </visual>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/vendor/clearpath_a200/top_chassis.stl" />
+        </geometry>
+        <!-- Fortress needs the color inline on the second visual of this link. -->
+        <material name="clearpath_yellow">
+          <color rgba="0.8 0.8 0 1" />
+        </material>
+      </visual>
+      <!-- The sheet-metal hull stops at the wheel wells and bumper mounts.
+           Only the two axle shafts extend across the gaps to the wheels. -->
+      <collision name="base_body_shell">
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/vendor/clearpath_a200/chassis_collision.stl" />
+        </geometry>
+      </collision>
+      <collision name="front_axle">
+        <origin xyz="${wheelbase/2} 0 ${wheel_vertical_offset}" rpy="${M_PI/2} 0 0" />
+        <geometry><cylinder radius="0.0085" length="0.57094" /></geometry>
+      </collision>
+      <collision name="rear_axle">
+        <origin xyz="${-wheelbase/2} 0 ${wheel_vertical_offset}" rpy="${M_PI/2} 0 0" />
+        <geometry><cylinder radius="0.0085" length="0.57094" /></geometry>
+      </collision>
+      <!-- Local clearance around the basket mount stops at the inside of its rear wall. -->
+      <collision name="base_body_basket_mount">
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/a200/a200_basket_mount_collision.stl" />
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- One footprint only, aligned with the new forward frame -->
+    <link name="base_footprint"/>
+
+    <joint name="base_forward_to_footprint_joint" type="fixed">
+      <origin
+        xyz="0 0 ${-(wheel_radius - wheel_vertical_offset)}"
+        rpy="0 0 0"/>
+      <parent link="base_forward_link"/>
+      <child link="base_footprint"/>
+    </joint>
+
+    <joint name="base_body_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="base_link" />
+      <child link="base_body_link" />
+    </joint>
+
+    <link name="base_inertial_link">
+      <inertial>
+        <mass value="46.034" />
+        <!-- <origin xyz="-0.00065 -0.085 0.062" />-->
+        <origin xyz="0.0 0.0 0.062" />
+        <inertia ixx="0.6022" ixy="-0.02364" ixz="-0.1197" iyy="1.7386" iyz="-0.001544" izz="2.0296" />
+      </inertial>
+    </link>
+    <joint name="base_inertial_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <parent link="base_link" />
+      <child link="base_inertial_link" />
+    </joint>
+
+    <xacro:a200_wheel wheel_prefix="front_left">
+      <origin xyz="${wheelbase/2} ${track/2} ${wheel_vertical_offset}" rpy="0 0 0" />
+    </xacro:a200_wheel>
+    <xacro:a200_wheel wheel_prefix="front_right">
+      <origin xyz="${wheelbase/2} ${-track/2} ${wheel_vertical_offset}" rpy="0 0 0" />
+    </xacro:a200_wheel>
+    <xacro:a200_wheel wheel_prefix="rear_left">
+      <origin xyz="${-wheelbase/2} ${track/2} ${wheel_vertical_offset}" rpy="0 0 0" />
+    </xacro:a200_wheel>
+    <xacro:a200_wheel wheel_prefix="rear_right">
+      <origin xyz="${-wheelbase/2} ${-track/2} ${wheel_vertical_offset}" rpy="0 0 0" />
+    </xacro:a200_wheel>
+
+    <link name="front_bumper_mount_link"/>
+    <joint name="front_bumper_mount_joint" type="fixed">
+      <origin xyz="0.406 0 0.091" rpy="0 0 0" />
+      <parent link="base_link" />
+      <child link="front_bumper_mount_link" />
+    </joint>
+
+    <link name="rear_bumper_mount_link"/>
+    <joint name="rear_bumper_mount_joint" type="fixed">
+      <origin xyz="-0.406 0 0.091" rpy="0 0 ${M_PI}" />
+      <parent link="base_link" />
+      <child link="rear_bumper_mount_link" />
+    </joint>
+
+    <link name="base_payload_mount_link"/>
+    <joint name="base_payload_mount_joint" type="fixed">
+      <child link="base_payload_mount_link"/>
+      <parent link="base_link"/>
+      <origin xyz="0.0 0.0 0.22432"/>
+    </joint>
+
+
+    <xacro:bumper name="front_bumper" parent_link="front_bumper_mount_link" />
+    <xacro:bumper name="rear_bumper" parent_link="rear_bumper_mount_link" xyz="0.078 0 0" />
+
+    <link name="front_bumper_face_center_link"/>
+
+    <joint name="front_bumper_face_center_joint" type="fixed">
+      <parent link="rear_bumper_link"/>
+      <child link="front_bumper_face_center_link"/>
+      <origin xyz="0.0127 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Hokuyo pedestal / pad -->
+    <link name="hokuyo_pad_link">
+      <visual>
+        <origin
+          xyz="0.0 0.0 0.0"
+          rpy="0.0 0 0" />
+        <geometry>
+          <mesh
+            filename="package://hsky_description/meshes/accessories/sensors/hokuyo_ped.stl"
+            scale="0.001 0.001 0.001" />
+        </geometry>
+        <material name="dark_gray" />
+      </visual>
+    </link>
+
+    <!-- Chassis -> physical Hokuyo pad -->
+    <joint name="hokuyo_pad_joint" type="fixed">
+      <origin
+        xyz="-0.406 -0.09735 0.10646"
+        rpy="${M_PI/2} 0 ${M_PI}" />
+      <parent link="base_link" />
+      <child link="hokuyo_pad_link" />
+    </joint>
+
+
+    <!-- Physical pad -> Hokuyo mounting reference -->
+    <link name="hokuyo_mount_link" />
+
+    <joint name="hokuyo_mount_joint" type="fixed">
+      <origin
+        xyz="0.0 0.0 0.0"
+        rpy="0 0 0" />
+      <parent link="hokuyo_pad_link" />
+      <child link="hokuyo_mount_link" />
+    </joint>
+
+
+    <xacro:unless value="${top_accessory in ('none', 'basket', 'basket_lid')}">
+      ${xacro.fatal('top_accessory must be none, basket, or basket_lid; got:', top_accessory)}
+    </xacro:unless>
+    <xacro:property name="has_storage_box" value="${top_accessory != 'none'}" />
+    <xacro:top_frame name="top_frame" parent_link="base_payload_mount_link"
+      has_storage_box="${has_storage_box}">
+      <origin xyz="0.179 0 0.0" rpy="0 0 0" /> <!-- 0.2 base_link to yellow part and yello part from the metal part is 0.017 -->
+    </xacro:top_frame>
+
+    <xacro:if value="${has_storage_box}">
+      <xacro:front_trapezoid_storage_box
+        name="front_storage_box"
+        parent_link="base_link"
+        with_lid="${top_accessory == 'basket_lid'}"
+        with_divider="${front_storage_box_divider}" />
+      <xacro:hsky_basket_camera parent="ouster_stand_link" />
+    </xacro:if>
+
+  </xacro:macro>
+</robot>

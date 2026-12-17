@@ -1,0 +1,12 @@
+<library path="hsky_mujoco_gpu_lidar_publisher">
+  <class name="hsky_mujoco/GpuLidarPublisher"
+         type="hsky_mujoco::GpuLidarPublisher"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>Publish GPU lidar scans and organized point clouds in their measurement frames.</description>
+  </class>
+  <class name="hsky_mujoco/CpuLidarPublisher"
+         type="hsky_mujoco::CpuLidarPublisher"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>Publish built-in CPU lidar scans with the shared range noise and projection.</description>
+  </class>
+</library>

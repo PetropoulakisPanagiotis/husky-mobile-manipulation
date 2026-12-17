@@ -1,0 +1,11 @@
+# Source dependencies for the optional MuJoCo 4 overlay (ROS 2 Humble).
+# The installer patches the pinned vendor from MuJoCo 4.0.0 to 4.0.1.
+repositories:
+  mujoco_vendor:
+    type: git
+    url: https://github.com/pal-robotics/mujoco_vendor.git
+    version: 3820191e91d9447e633ed0316f0331f43edae4d5
+  mujoco_ros2_control:
+    type: git
+    url: https://github.com/ros-controls/mujoco_ros2_control.git
+    version: 5a53723b4007e7b78f4693f803ecd54a9c0b8203

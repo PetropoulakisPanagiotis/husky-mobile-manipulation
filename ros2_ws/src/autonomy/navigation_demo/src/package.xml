@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>navigation_demo</name>
+  <version>0.8.0</version>
+  <description>Husky navigation with selectable Simple A* or custom State Lattice, one GlobalPlanManager, MOLA, OctoMap and Adaptive Pure Pursuit.</description>
+
+  <maintainer email="PetropoulakisPanagiotis@users.noreply.github.com">Panagiotis Petropoulakis</maintainer>
+  <license file="LICENSE">BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <build_depend>qtbase5-dev</build_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>mrpt_msgs</depend>
+  <depend>mrpt_nav_interfaces</depend>
+  <build_depend>rosidl_default_generators</build_depend>
+  <exec_depend>hsky_common</exec_depend>
+  <exec_depend>rosidl_default_runtime</exec_depend>
+  <depend>pluginlib</depend>
+  <depend>rviz_common</depend>
+
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>mola_lidar_odometry</exec_depend>
+  <exec_depend>hsky_robot_envelope</exec_depend>
+  <exec_depend>hsky_self_filtering_ros</exec_depend>
+  <exec_depend>simple_astar_planner</exec_depend>
+  <exec_depend>husky_state_lattice_planner</exec_depend>
+  <exec_depend>octomap_server</exec_depend>
+  <exec_depend>nav2_collision_monitor</exec_depend>
+  <exec_depend>nav2_lifecycle_manager</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+
+
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>rosgraph_msgs</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <member_of_group>rosidl_interface_packages</member_of_group>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

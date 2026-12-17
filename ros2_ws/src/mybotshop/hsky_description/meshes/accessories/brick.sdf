@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<sdf version="1.7">
+  <model name="brick">
+    <!-- set to false if you want it to fall under gravity -->
+    <static>false</static>
+
+    <link name="brick_link">
+      <!-- self-collision off -->
+      <self_collide>false</self_collide>
+
+      <!-- pose relative to model frame -->
+      <pose>0 0 0 0 0 0</pose>
+
+      <!-- inertial properties -->
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.5</mass>
+        <inertia>
+          <ixx>0.00015</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.00075</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.00085</izz>
+        </inertia>
+      </inertial>
+
+      <!-- visual appearance -->
+      <visual name="brick_visual">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.12 0.06 0.035</size>
+          </box>
+        </geometry>
+		
+	  <material>
+	    <!-- Base brick color -->
+	    <ambient>0.7 0.2 0.1 1</ambient>
+	    <diffuse>0.8 0.25 0.15 1</diffuse>
+
+	    <!-- Add a small shiny highlight -->
+	    <specular>0.3 0.2 0.2 1</specular>
+	    <shininess>20</shininess> <!-- controls the gloss size -->
+
+	    <!-- Very subtle emissive so they never go fully black in shadow -->
+	    <emissive>0.05 0.02 0.01 1</emissive>
+	  </material>
+		
+   
+      </visual>
+
+      <!-- collision geometry & surface params -->
+      <collision name="brick_collision">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.12 0.06 0.035</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.5</mu>
+              <mu2>1.5</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>100000</kp>
+              <kd>100</kd>
+              <min_depth>0.01</min_depth>
+              <max_vel>0.005</max_vel>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+    </link>
+  </model>
+</sdf>
+

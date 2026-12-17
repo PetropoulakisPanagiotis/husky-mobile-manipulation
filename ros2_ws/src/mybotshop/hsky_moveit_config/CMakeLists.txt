@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.8)
+project(hsky_moveit_config)
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+rosidl_generate_interfaces(${PROJECT_NAME} "srv/ClaimPickTask.srv")
+ament_export_dependencies(rosidl_default_runtime)
+install(PROGRAMS scripts/pick_task_owner DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY config launch rviz DESTINATION share/${PROJECT_NAME}
+  PATTERN "__pycache__" EXCLUDE
+  PATTERN "*.pyc" EXCLUDE)
+if(BUILD_TESTING)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(semantic_model test/test_semantic_model.py)
+endif()
+install(FILES LICENSE DESTINATION share/${PROJECT_NAME})
+ament_package()

@@ -1,0 +1,7 @@
+# Generate this pose with compute_center_of_mass.py before visualization.
+/**:
+  ros__parameters:
+    top_accessory: none
+    estimate_valid: false
+    estimate_kind: nominal_urdf
+    inertial_profile: lightweight

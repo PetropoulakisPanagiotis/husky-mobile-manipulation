@@ -1,0 +1,26 @@
+<mujocoinclude>
+  <custom>
+    <text name="hsky_arm_profile" data="precise"/>
+    <text name="hsky_pick_scene_plugin" data="hsky_mujoco/PickSceneObserver"/>
+  </custom>
+
+  <worldbody>
+    <!-- The table and cube start at (0.48, 0, 0.06) and (0.48, -0.12, 0.10)
+         in arm_link_base when the wheels settle on the floor. -->
+    <frame pos="0.661 0 0.4566">
+      <geom name="pick_table" type="box" size="0.11 0.25 0.02"
+            priority="1" friction="0.35" rgba="0.5 0.33 0.21 1"/>
+      <geom name="table_pedestal" type="box" size="0.06 0.175 0.2183" pos="0 0 -0.2383"
+            rgba="0.28 0.28 0.28 1"/>
+    </frame>
+    <body name="pick_cube_link" pos="0.661 -0.12 0.4966">
+      <freejoint name="pick_cube_joint"/>
+      <geom name="pick_cube" type="box" size="0.02 0.02 0.02" mass="0.02"
+            condim="4" friction="1.2 0.02" rgba="1 0.24 0.03 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+    <weld name="pick_cube_grasp" body1="arm_link6" body2="pick_cube_link" active="false"/>
+  </equality>
+</mujocoinclude>

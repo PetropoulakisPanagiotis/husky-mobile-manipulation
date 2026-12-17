@@ -1,0 +1,89 @@
+Husky LiDAR self-filtering
+==========================
+
+hsky_self_filtering_core and hsky_self_filtering_ros derive from
+https://github.com/leggedrobotics/robot_self_filter
+
+JunChen modularized the original code and redesigned the filtering API.
+The shape.h header credits Ioan Sucan, Lorenzo Terenzi and JunChen.
+
+Source mapping
+--------------
+
+- hsky_self_filtering_core splits the geometry from upstream
+  include/robot_self_filter/shapes.h, src/shapes.cpp and src/bodies.cpp
+  across include/hsky_self_filtering_core/geometry/ and src/geometry/.
+- The model, algorithms and pipeline in hsky_self_filtering_core and the
+  ROS 2 node and sensor frontends in hsky_self_filtering_ros build on
+  include/robot_self_filter/self_mask.h,
+  include/robot_self_filter/self_see_filter.h, src/self_mask.cpp and
+  src/self_filter.cpp.
+
+The accompanying LICENSE covers JunChen's BSD-3-Clause contributions.
+The derived geometry files retain their original notices and the following
+BSD terms from hsky_self_filtering_core/src/geometry/body.cpp.
+
+Copyright (c) 2008, Willow Garage, Inc.
+Copyright (c) 2026, JunChen
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright
+      notice, this list of conditions and the following disclaimer in the
+      documentation and/or other materials provided with the distribution.
+    * Neither the name of the Willow Garage, Inc. nor the names of its
+      contributors may be used to endorse or promote products derived from
+      this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+Upstream robot_self_filter
+--------------------------
+
+The original import revision is unknown. The following notice is from
+https://github.com/leggedrobotics/robot_self_filter/blob/4c3badd7135066762d65549224fad3b319f0d754/LICENSE
+
+BSD 3-Clause License
+
+Copyright (c) 2008, Willow Garage, Inc.
+Copyright (c) 2025-2026, robot_self_filter contributors
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

@@ -1,0 +1,21 @@
+ros2 bag record -o ~/rosbags/lattice_trial_01 \
+  /husky/navigation/global_plan \
+  /husky/navigation_controller/completion \
+  /husky/navigation_controller/state \
+  /husky/navigation_controller/enabled \
+  /husky/navigation_controller/tracking_error \
+  /husky/navigation_controller/tracking_yaw_error \
+  /husky/navigation_controller/tracking_error_peak \
+  /husky/navigation_controller/tracking_yaw_error_peak \
+  /husky/navigation_controller/tracking_slowdown_active \
+  /husky/navigation_controller/cmd_vel \
+  /husky/navigation_controller/cmd_vel_collision_filtered \
+  /husky/platform/cmd_vel_unstamped \
+  /husky/platform_velocity_controller/cmd_vel_out \
+  /husky/localization/odometry \
+  /husky/platform/odom \
+  /husky/navigation_controller/general_replan_request \
+  /husky/navigation_controller/terminal_replan_request \
+  /husky/navigation/global_plan_status \
+  /husky/platform/emergency_stop \
+  /husky/tf /husky/tf_static /tf /tf_static

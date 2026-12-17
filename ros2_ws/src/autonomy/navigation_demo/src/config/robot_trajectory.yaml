@@ -1,0 +1,29 @@
+/**:
+  ros__parameters:
+    # Actual robot pose source for path-vs-tracked-trajectory visualization.
+    global_frame: map
+    robot_frame: base_footprint
+
+    # Relative names intentionally follow the robot namespace from the APP launch.
+    full_topic: robot_trajectory
+    recent_topic: robot_trajectory_recent
+
+    # Used only to reset the full trajectory when a NEW mission session starts.
+    # Replans inside the same session do not reset the trace.
+    global_plan_topic: navigation/global_plan
+    reset_on_new_session: true
+
+    # TF is sampled frequently, but a point is stored only after meaningful motion.
+    sample_rate_hz: 20.0
+    min_translation: 0.02       # [m]
+    min_yaw_change: 0.02        # [rad]
+    max_tf_age: 0.30            # [s]
+    max_future_tf_sec: 0.05     # [s]
+
+    # Keep RViz's recent trail smooth without repeatedly sending the complete path.
+    recent_window_sec: 10.0
+    recent_publish_rate_hz: 20.0
+    full_publish_rate_hz: 1.0
+
+    # Bounds diagnostics memory/message size. 0 means unlimited.
+    max_full_poses: 50000

@@ -1,0 +1,7 @@
+<library path="hsky_mujoco_pick_scene">
+  <class name="hsky_mujoco/PickSceneObserver"
+         type="hsky_mujoco::PickSceneObserver"
+         base_class_type="mujoco_ros2_control_plugins::MuJoCoROS2ControlPluginBase">
+    <description>Reports the pick scene and applies contact-gated MuJoCo grasp assistance.</description>
+  </class>
+</library>

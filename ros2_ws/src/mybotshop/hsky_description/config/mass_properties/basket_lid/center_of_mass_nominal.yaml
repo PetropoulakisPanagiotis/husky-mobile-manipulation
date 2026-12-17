@@ -1,0 +1,12 @@
+/**:
+  ros__parameters:
+    parent_frame: base_footprint
+    estimate_valid: false
+    estimate_kind: nominal_urdf
+    inertial_profile: lightweight
+    mass_source: urdf
+    top_accessory: basket_lid
+    total_mass_kg: 57.02757090503564
+    com_x: 0.0010376327247934333
+    com_y: -0.0003097042747081744
+    com_z: 0.1946343849053157

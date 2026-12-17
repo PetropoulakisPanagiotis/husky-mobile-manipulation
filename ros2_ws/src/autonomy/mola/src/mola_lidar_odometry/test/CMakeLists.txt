@@ -1,0 +1,123 @@
+# Husky, 2026-12-17: keep recorded-data tests optional in local builds.
+# Unit tests:
+
+# -----------------------------------------------------------------------
+# Standalone unit test for GravityMapAligner — no external datasets needed.
+# -----------------------------------------------------------------------
+ament_add_gtest(test_gravity_map_aligner test_gravity_map_aligner.cpp)
+target_link_libraries(test_gravity_map_aligner mola::mola_lidar_odometry)
+
+ament_add_gtest(test_keyframe_decider test_keyframe_decider.cpp)
+target_link_libraries(test_keyframe_decider mola::mola_lidar_odometry)
+
+ament_add_gtest(test_map_frame_relevel test_map_frame_relevel.cpp)
+target_link_libraries(test_map_frame_relevel mola::mola_lidar_odometry mrpt::obs)
+
+ament_add_gtest(test_imu_scan_sync test_imu_scan_sync.cpp)
+target_link_libraries(test_imu_scan_sync mola::mola_lidar_odometry mrpt::obs)
+
+# -----------------------------------------------------------------------
+# Data-dependent integration tests (require optional packages):
+# -----------------------------------------------------------------------
+set(missing_data_level STATUS)
+if(BUILD_TESTING AND "$ENV{HOME}" STREQUAL "/home/buildfarm")
+  set(missing_data_level SEND_ERROR)
+endif()
+
+find_package(mola_test_datasets QUIET)
+find_package(mola_metric_maps)
+find_package(mola_input_rosbag2)
+find_package(mola_state_estimation_simple)
+
+if((NOT mola_test_datasets_FOUND) OR
+   (NOT mola_metric_maps_FOUND) OR
+   (NOT mola_input_rosbag2_FOUND) OR
+   (NOT mola_state_estimation_simple_FOUND)
+  )
+  message(${missing_data_level} "Skipping recorded odometry tests due to missing test dependencies.")
+  return()
+endif()
+
+set(DEFAULT_PIPELINE_YAML ${mola_lidar_odometry_SOURCE_DIR}/pipelines/lidar3d-default.yaml)
+set(DEFAULT_STATE_ESTIMATOR_YAML ${mola_lidar_odometry_SOURCE_DIR}/state-estimator-params/state-estimation-simple.yaml)
+
+# Test: from rawlog file, using KITTI fragment
+# ---------------------------------------------------
+set(KITTI00_DATASET_FILE "${mola_test_datasets_DIR}/../datasets/kitti/kitti_00_extract.rawlog")
+set(KITTI00_GT_TUM ${mola_lidar_odometry_SOURCE_DIR}/test/kitti_00_fragment_gt.tum)
+
+if(NOT EXISTS "${KITTI00_DATASET_FILE}" OR NOT EXISTS "${KITTI00_GT_TUM}")
+  message(${missing_data_level} "Skipping KITTI test due to missing recording or reference trajectory.")
+else()
+ament_add_gtest(test_lidar_odometry_kitti test_lidar_odometry_rawlog.cpp
+  ENV LO_PIPELINE_YAML=${DEFAULT_PIPELINE_YAML}
+  ENV LO_STATE_ESTIM_YAML=${DEFAULT_STATE_ESTIMATOR_YAML}
+  ENV LO_TEST_RAWLOG=${KITTI00_DATASET_FILE}
+  ENV LO_TEST_GT_TUM=${KITTI00_GT_TUM}
+  ENV MOLA_PROFILER=false
+)
+target_link_libraries(test_lidar_odometry_kitti
+  mrpt::obs
+  mola::mola_state_estimation_simple
+  mola::mola_lidar_odometry
+  mola::mola_state_estimation_simple
+)
+endif()
+
+# LIO Test: from rawlog file, using MULRAN fragment (incl IMU,GPS)
+# ------------------------------------------------------------------
+set(MULRAN_KAIST01_DATASET_FILE "${mola_test_datasets_DIR}/../datasets/mulran/mulran_KAIST01_extract.rawlog")
+set(MULRAN_KAIST01_GT_TUM ${mola_lidar_odometry_SOURCE_DIR}/test/mulran_KAIST01_fragment_gt.tum)
+
+if(NOT EXISTS "${MULRAN_KAIST01_DATASET_FILE}" OR NOT EXISTS "${MULRAN_KAIST01_GT_TUM}")
+  message(${missing_data_level} "Skipping MulRan test due to missing recording or reference trajectory.")
+else()
+ament_add_gtest(test_lidar_odometry_mulran test_lidar_odometry_rawlog.cpp
+  ENV LO_PIPELINE_YAML=${DEFAULT_PIPELINE_YAML}
+  ENV LO_STATE_ESTIM_YAML=${DEFAULT_STATE_ESTIMATOR_YAML}
+  ENV LO_TEST_RAWLOG=${MULRAN_KAIST01_DATASET_FILE}
+  ENV LO_TEST_GT_TUM=${MULRAN_KAIST01_GT_TUM}
+  ENV MOLA_DESKEW_METHOD="MotionCompensationMethod::IMU"
+  ENV MOLA_PROFILER=false
+)
+target_link_libraries(test_lidar_odometry_mulran
+  mrpt::obs
+  mola::mola_state_estimation_simple
+  mola::mola_lidar_odometry
+  mola::mola_state_estimation_simple
+)
+
+endif()
+
+# Test: from rosbag2 file, RSLIDAR data with XYZIRT channels
+# -----------------------------------------------------------
+set(RSLIDAR_DATASET_FILE "${mola_test_datasets_DIR}/../datasets/rslidar_warehouse/rslidar_fragment.mcap")
+set(RSLIDAR_GT_TUM ${mola_lidar_odometry_SOURCE_DIR}/test/rslidar_fragment_gt.tum)
+set(RSLIDAR_TOPIC "/rslidar_points")
+
+if(mrpt-ros2bridge_VERSION VERSION_GREATER_EQUAL "2.13.5")
+  set(IGNORE_POINT_STAMPS "false")  # this was a bug fixed in 2.13.5, don't make this pkg to fail
+else()
+  set(IGNORE_POINT_STAMPS "true")
+endif()
+
+if(EXISTS "${RSLIDAR_DATASET_FILE}" AND EXISTS "${RSLIDAR_GT_TUM}")
+  ament_add_gtest(test_lidar_odometry_rslidar test_lidar_odometry_rosbag2.cpp
+    ENV LO_PIPELINE_YAML=${DEFAULT_PIPELINE_YAML}
+    ENV LO_STATE_ESTIM_YAML=${DEFAULT_STATE_ESTIMATOR_YAML}
+    ENV LO_TEST_ROSBAG2=${RSLIDAR_DATASET_FILE}
+    ENV LO_TEST_LIDAR_TOPIC=${RSLIDAR_TOPIC}
+    ENV LO_TEST_GT_TUM=${RSLIDAR_GT_TUM}
+    ENV MOLA_PROFILER=false
+    MOLA_USE_FIXED_LIDAR_POSE=true  # so we don't need /tf topic in test dataset
+    MOLA_IGNORE_NO_POINT_STAMPS=${IGNORE_POINT_STAMPS} # make it fail if no timestamps are found
+  )
+  target_link_libraries(test_lidar_odometry_rslidar
+    mrpt::obs
+    mola::mola_lidar_odometry
+    mola::mola_input_rosbag2
+    mola::mola_state_estimation_simple
+  )
+else()
+  message(${missing_data_level} "Skipping RSLiDAR test due to missing recording or reference trajectory.")
+endif()

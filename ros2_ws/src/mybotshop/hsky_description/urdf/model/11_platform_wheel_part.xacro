@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="a200_wheel">
+  <xacro:macro name="a200_wheel" params="wheel_prefix *joint_pose">
+    <!-- The vendored Clearpath wheel mesh has a 0.1778 m tread radius.
+         Match the A200 rolling radius in X/Z while preserving its measured Y width. -->
+    <xacro:property name="tread_scale" value="${wheel_radius / 0.1778}" />
+    <link name="${wheel_prefix}_wheel_link">
+      <inertial>
+        <mass value="2.637" />
+        <origin xyz="0 0 0" />
+        <inertia ixx="0.02467" ixy="0" ixz="0" iyy="0.04411" iyz="0" izz="0.02467" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/vendor/clearpath_a200/wheel.stl"
+            scale="${tread_scale} 1 ${tread_scale}" />
+        </geometry>
+        <material name="clearpath_dark_grey" />
+      </visual>
+
+      <collision name="${wheel_prefix}_wheel_collision">
+        <origin xyz="0 0 0" rpy="${M_PI/2} 0 0" />
+        <geometry>
+          <cylinder length="${wheel_length}" radius="${wheel_radius}" />
+        </geometry>
+
+        <surface>
+          <friction>
+            <torsional>
+              <coefficient>3.0</coefficient>
+              <use_patch_radius>true</use_patch_radius>
+              <surface_radius>0.04</surface_radius>
+            </torsional>
+            <ode>
+              <mu>4.2</mu>
+              <mu2>2.5</mu2>
+              <slip1>0.0</slip1>
+              <slip2>0.0</slip2>
+            </ode>
+          </friction>
+        </surface>
+
+
+      </collision>
+    </link>
+
+    <joint name="${wheel_prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${wheel_prefix}_wheel_link"/>
+      <xacro:insert_block name="joint_pose"/>
+      <axis xyz="0 -1 0" rpy="0 0 0" />
+    </joint>
+  </xacro:macro>
+</robot>

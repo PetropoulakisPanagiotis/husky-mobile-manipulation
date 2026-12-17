@@ -1,0 +1,36 @@
+# Robot-relative mask, using MOLA's base_forward_link.
+#
+# KEEP:
+#   X < 0.0:                 All rear points
+#   0.0 <= X <= 0.5:        Only points with -0.5 <= Y <= 0.5
+#
+# REMOVE:
+#   Other forward and side points
+
+# 1. Keep everything behind the robot.
+- class_name: mp2p_icp_filters::FilterBoundingBox
+  params:
+    input_pointcloud_layer: raw
+    outside_pointcloud_layer: raw_kept
+    bounding_box_min: [0.0, -1000.0, -1000.0]
+    bounding_box_max: [1000.0, 1000.0, 1000.0]
+
+# 2. ALSO keep a small rectangular region in front.
+# This appends points to the existing raw_kept layer.
+- class_name: mp2p_icp_filters::FilterBoundingBox
+  params:
+    input_pointcloud_layer: raw
+    inside_pointcloud_layer: raw_kept
+    bounding_box_min: [0.0, -0.5, -1000.0]
+    bounding_box_max: [0.5, 0.5, 1000.0]
+
+# 3. Delete the original cloud.
+- class_name: mp2p_icp_filters::FilterDeleteLayer
+  params:
+    pointcloud_layer_to_remove: [raw]
+
+# 4. Restore the expected MOLA layer name.
+- class_name: mp2p_icp_filters::FilterRenameLayer
+  params:
+    input_layer: raw_kept
+    output_layer: raw

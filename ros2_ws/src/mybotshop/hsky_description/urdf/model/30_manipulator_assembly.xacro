@@ -1,0 +1,162 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:property name="M_PI" value="3.1415926535897931" />
+  <xacro:include filename="$(find hsky_description)/urdf/model/21_sensor_realsense_d455_part.xacro" />
+
+  <xacro:macro name="hsky_manipulator_model" params="use_wrist_camera:=true
+    gazebo_mimic_frames:=false mass_scale:=${hsky_accessory_mass_scale}">
+    <!-- Includes for xarm -->
+    <xacro:include filename="$(find hsky_description)/urdf/model/31_manipulator_xarm_material_part.xacro" />
+    <xacro:include filename="$(find hsky_description)/urdf/model/33_manipulator_xarm6_part.xacro" />
+
+    <!-- Include for Gripper -->
+    <xacro:include filename="$(find hsky_description)/urdf/model/34_manipulator_robotiq_gripper_part.xacro" />
+
+    <!-- Calls -->
+    <xacro:common_material prefix=""/>
+    <xacro:common_material prefix="arm_"/>
+
+    <xacro:property name="mesh_suffix" value="stl" scope="parent"/>
+    <xacro:property name="mesh_path" value="package://hsky_description/meshes/vendor/xarm6" scope="parent"/>
+
+    <xacro:xarm6_urdf
+      prefix="arm_"
+      kinematics_params_filename="$(arg xarm_kinematics_file)"
+      xarm_dynamics_file="$(arg xarm_dynamics_file)"
+      manipulator_mass_scale="${mass_scale}"
+    />
+
+    <joint name="arm_mount_joint" type="fixed">
+      <parent link="arm_mount_link" />
+      <child link="arm_link_base" />
+      <!-- Arm base front faces the vehicle rear; the base connector faces forward. -->
+      <origin xyz="0 0 0" rpy="0 0 ${M_PI}" />
+    </joint>
+
+    <link name="arm_flange_link"/>
+    <joint name="arm_flange_joint" type="fixed">
+      <parent link="arm_link6"/>
+      <child link="arm_flange_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- EE -->
+    <link name="tool0"/>
+    <joint name="tool0_joint" type="fixed">
+      <parent link="arm_flange_link"/>
+      <child link="tool0"/>
+      <origin xyz="0 0 0.248" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Kinematics calib -->
+    <!--
+    <link name="ball"/>
+    <joint name="ball_joint" type="fixed">
+      <parent link="tool0"/>
+      <child  link="ball"/>
+      <origin xyz="0 0.0 -0.009" rpy="0 0 0"/>
+    -->
+
+    <!--         -->
+    <!-- Gripper -->
+    <!--         -->
+
+    <link name="gripper_adapter_link">
+      <visual>
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/vendor/robotiq_2f_140/visual/robotiq_2f_140_coupling.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="dark_gray"/>
+      </visual>
+      <collision>
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/vendor/robotiq_2f_140/collision/robotiq_2f_140_coupling.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${0.20 * mass_scale}"/>
+        <inertia
+          ixx="${0.00012 * mass_scale}"
+          ixy="0.0"
+          ixz="0.0"
+          iyy="${0.00012 * mass_scale}"
+          iyz="0.0"
+          izz="${0.00001 * mass_scale}"/>
+      </inertial>
+    </link>
+
+    <!-- 13.9mm / 2 -->
+    <joint name="gripper_adapter_joint" type="fixed">
+      <origin xyz="0 0 0.00695" rpy="0 0 0"/>
+      <parent link="arm_flange_link"/>
+      <child link="gripper_adapter_link"/>
+    </joint>
+
+    <!-- Gripper adapter center is in the middle and the extend is 13.9mm -->
+    <xacro:robotiq_gripper
+      name="RobotiqGripperModel"
+      prefix="gripper_"
+      gazebo_mimic_frames="${gazebo_mimic_frames}"
+      mass_scale="${mass_scale}"
+      parent="gripper_adapter_link">
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+    </xacro:robotiq_gripper>
+
+    <xacro:if value="${use_wrist_camera}">
+      <!-- Camera -->
+      <link name="wrist_camera_bracket_link">
+        <inertial>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <mass value="${0.10 * mass_scale}"/>
+          <inertia
+            ixx="${0.0001 * mass_scale}"
+            ixy="0.0"
+            ixz="0.0"
+            iyy="${0.0001 * mass_scale}"
+            iyz="0.0"
+            izz="${0.0001 * mass_scale}"/>
+        </inertial>
+        <visual>
+          <!-- Only the bracket is baked into this millimetre STL. Its origin
+               is the centre of the gripper ring; D455 remains a separate model. -->
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <mesh filename="package://hsky_description/meshes/accessories/3d_brackets/wrist_d455_bracket_baked.stl" scale="0.001 0.001 0.001"/>
+          </geometry>
+          <material name="dark_gray"/>
+        </visual>
+        <!-- Conservative low-cost collision approximation for the baked mesh. -->
+        <collision name="wrist_camera_bracket_ring_collision">
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <cylinder radius="0.059" length="0.020"/>
+          </geometry>
+        </collision>
+        <collision name="wrist_camera_bracket_arm_collision">
+          <origin xyz="0.0705 0 0" rpy="0 0 0"/>
+          <geometry>
+            <box size="0.141 0.118 0.020"/>
+          </geometry>
+        </collision>
+      </link>
+
+      <joint name="wrist_camera_bracket_joint" type="fixed">
+        <!-- Gripper +Z points forwards.  The ring's +Z face is 10 mm from
+             its centre, so z=26.3 mm makes it flush with the 36.3 mm front
+             face of the Robotiq base.  Yaw 0 is 180 degrees from the former
+             -pi mounting orientation. -->
+        <origin xyz="0 0 0.0263" rpy="0 0 0"/>
+        <parent link="gripper_robotiq_140_base_link"/>
+        <child link="wrist_camera_bracket_link"/>
+      </joint>
+
+      <xacro:hsky_d455_model name="wrist_camera" parent="wrist_camera_bracket_link" visualize="true"
+        mass_scale="${mass_scale}">
+        <!-- Preserve the D455-to-mounting-hole relationship after the new
+             bracket moves the two camera holes radially outwards. -->
+        <origin xyz="0.129637 0 0.002" rpy="${M_PI} -${M_PI/2} 0" />
+      </xacro:hsky_d455_model>
+    </xacro:if>
+  </xacro:macro>
+</robot>

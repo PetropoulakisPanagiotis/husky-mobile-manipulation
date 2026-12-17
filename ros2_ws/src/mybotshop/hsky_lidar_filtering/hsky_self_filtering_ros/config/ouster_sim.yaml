@@ -1,0 +1,88 @@
+/**/ouster_self_filter:
+  ros__parameters:
+    point_type: xyz
+    max_input_age_sec: 0.5
+
+    # Both outputs preserve original records, frame and stamp.
+    # The second output applies optional representative-point downsampling.
+    # Collision and visual checks follow the selected URDF links.
+    # No static vehicle Envelope is appended by launch.
+
+    model:
+      source: urdf
+      urdf:
+        # Keep model selection explicit. The Ouster only needs to reject the
+        # upper arm and gripper; chassis, wheels, frame, sensor supports,
+        # arm_link_base and arm_link1 are intentionally not part of this mask.
+        auto_discover_collision_links: false
+        include_links:
+          - arm_link2
+          - arm_link3
+          - arm_link4
+          - arm_link5
+          - arm_link6
+          - gripper_adapter_link
+          - gripper_robotiq_140_base_link
+          - gripper_left_outer_knuckle
+          - gripper_left_outer_finger
+          - gripper_left_inner_finger
+          - gripper_left_inner_finger_pad
+          - gripper_left_inner_knuckle
+          - gripper_right_outer_knuckle
+          - gripper_right_outer_finger
+          - gripper_right_inner_finger
+          - gripper_right_inner_finger_pad
+          - gripper_right_inner_knuckle
+        # These collision links exist only when use_wrist_camera is true.
+        optional_include_links:
+          - wrist_camera_bracket_link
+          - wrist_camera_sensor_link
+
+    mask:
+      mode: containment
+
+    # Compare measured range with the first visible robot surface along this beam.
+    # The blind zone matches the simulated Ouster near clip.
+    visual_surface:
+      range_tolerance_m: 0.050
+      min_range_m: 0.30
+      # Fortress renders this 1024 x 32 scan onto 256 x 256 cubemap faces.
+      cubemap_face_pixels: 256
+
+    sensor_frame: ouster_link
+
+    input_topic: sensors/lidar/ouster/points_raw
+    output_topic: sensors/lidar/ouster/points_downsampled
+    self_only_output_topic: sensors/lidar/ouster/points_self_filtered
+
+    tf_timeout_sec: 0.10
+    max_future_skew_sec: 0.10
+    output_timeout_sec: 0.5
+
+    publish_markers: true
+    marker_topic: self_filter/ouster/collision_shapes
+    verbose: false
+    keep_organized: false
+    zero_for_removed_points: false
+    invert: false
+
+    # Arm and gripper mesh margins. The wrist primitives below use 5 mm.
+    default_generic_scale: 1.0
+    default_generic_padding: 0.015
+
+    downsampling:
+      # Controls the shared Ouster output consumed by Fusion, MOLA and OctoMap.
+      # When false, points_downsampled carries the full Self-Filtered Cloud.
+      enabled: true
+      leaf_size: 0.05
+      min_points: 2
+
+    # Per-link padding overrides. This list adjusts geometry only; model
+    # selection is controlled by the URDF include lists above.
+    links:
+      names: [wrist_camera_bracket_link, wrist_camera_sensor_link]
+      wrist_camera_bracket_link:
+        box_padding: [0.005, 0.005, 0.005]
+        cylinder_padding: [0.005, 0.005]
+      wrist_camera_sensor_link:
+        box_padding: [0.005, 0.005, 0.005]

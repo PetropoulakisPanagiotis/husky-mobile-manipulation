@@ -1,0 +1,192 @@
+# ==============================================================================
+# OCTOMAP 3D NAVIGATION MAP
+# ==============================================================================
+#
+# Purpose:
+#   field-preserving Ouster PointCloud2 after SelfMask and downsampling
+#        -> octomap_server (ground segmentation + 3D probabilistic occupancy
+#                           + ray clearing)
+#        -> raw projected 2D OccupancyGrid (unknown remains -1)
+#        -> navigation_demo/conservative_occupancy_grid
+#             (shared bringup policy maps -1 -> 100 occupied OR -1 -> 0 free)
+#        -> shared live planner OccupancyGrid
+#
+# MOLA remains responsible for localization / map->odom. OctoMap uses TF to
+# transform every self-only Ouster cloud into the global map frame.
+#
+# IMPORTANT:
+# - hsky_self_filtering_ros supplies the field-preserving self-filtered Ouster branch.
+# - Ground is deliberately retained upstream so OctoMap can segment it and use
+#   the resulting rays as free-space evidence.
+# - Standard OctoMap clears stale occupied voxels when later rays provide free
+#   evidence. It does NOT apply time-based occupancy decay by default.
+# - The 2D projection height band is independent from the 3D tree contents.
+# ==============================================================================
+
+# ROS topic wiring used by navigation_demo launch files.
+octomap:
+  input_cloud_topic: sensors/lidar/ouster/points_downsampled
+
+  # Raw OctoMap projection. Keep unknown cells as -1 here. The shared
+  # conservative_occupancy_grid adapter owns the planner policy:
+  # bringup.shared_map.conservative_grid.unknown_is_obstacle selects whether
+  # -1 becomes occupied (100) or free (0) before planners consume the grid.
+  projected_map_topic: navigation/octomap/projected_map_raw
+
+  # Extra 3D outputs for inspection / saving / debugging.
+  binary_map_topic: navigation/octomap/octomap_binary
+  full_map_topic: navigation/octomap/octomap_full
+  occupied_centers_topic: navigation/octomap/occupied_centers
+  occupied_cells_vis_topic: navigation/octomap/occupied_cells_vis_array
+  free_cells_vis_topic: navigation/octomap/free_cells_vis_array
+
+
+# Exact parameters passed to octomap_server/octomap_server_node.
+octomap_server:
+  # --------------------------------------------------------------------------
+  # Frames
+  # --------------------------------------------------------------------------
+  frame_id: map
+  base_frame_id: base_footprint
+
+  # --------------------------------------------------------------------------
+  # 3D voxel resolution
+  # --------------------------------------------------------------------------
+  # 0.05 m = 5 cm leaf voxels. This is independent from global planner's own soft
+  # obstacle-cost resolution.
+  resolution: 0.075
+
+  # --------------------------------------------------------------------------
+  # Sensor integration range
+  # --------------------------------------------------------------------------
+  # Keep mapping range larger than the reactive Collision Monitor cloud.
+  # 12 m is a good starting balance for 5 cm voxels: enough look-ahead for
+  # global path planning without integrating the full Ouster range every scan.
+  # Set -1.0 to disable the OctoMap range limit.
+  sensor_model.max_range: 30.0
+
+  # --------------------------------------------------------------------------
+  # Probabilistic occupancy model
+  # --------------------------------------------------------------------------
+  # Defaults from octomap_server. Keep these as the baseline first.
+  # Lowering sensor_model.miss (e.g. 0.35) makes repeated free-space rays clear
+  # previously occupied voxels faster, but can also make sparse obstacles less
+  # persistent. Measure before changing.
+  sensor_model.hit: 0.70
+  sensor_model.miss: 0.25
+  sensor_model.min: 0.12
+  sensor_model.max: 0.90
+ 
+  # --------------------------------------------------------------------------
+  # Optional occupied-voxel expiration (modified octomap_server ONLY)
+  # --------------------------------------------------------------------------
+  # Record the last occupied endpoint observation. If it is not refreshed for
+  # timeout_sec, remove the occupied voxel and return it to UNKNOWN (not FREE).
+  # Timer polls every check_period_sec; these are seconds, not milliseconds.
+  # IMPORTANT: A static obstacle can also expire when no occupied hits arrive.
+  # Your shared grid adapter may turn UNKNOWN (-1) into FREE (0), so use fresh
+  # obstacle sensing / collision monitoring and test with the robot stopped.
+  decay.enabled: true
+  decay.timeout_sec: 10.0
+  decay.check_period_sec: 1.0
+  
+  # --------------------------------------------------------------------------
+  # Input filtering inside OctoMap
+  # --------------------------------------------------------------------------
+  # Ground is present in points_downsampled on purpose. Let OctoMap classify
+  # the local ground plane before occupied/non-ground insertion.
+  filter_ground_plane: true
+
+  # Remove isolated single occupied leaf voxels from published occupancy.
+  filter_speckles: true
+
+  # Ground filtering needs z=0 to remain inside this band. Keep a modest band
+  # around the planar base frame: enough for floor/ramp variation and robot-scale
+  # obstacles while avoiding irrelevant high/low geometry during segmentation.
+  point_cloud_min_z: -0.15
+  point_cloud_max_z: 1.65
+
+  # --------------------------------------------------------------------------
+  # 2D projected OccupancyGrid used by global planner
+  # --------------------------------------------------------------------------
+  # Only OctoMap nodes overlapping this vertical band contribute to the 2D
+  # planner projection. Ground segmentation happens above; this band defines
+  # which remaining 3D occupancy is relevant to the Husky navigation body.
+  occupancy_min_z: 0.20
+  occupancy_max_z: 1.20
+
+  # Humble octomap_server incremental projection has a broken BBX update path.
+  # Rebuild the complete 2D projection from the current octree.
+  incremental_2D_projection: false
+
+  # Keep compact octree representation after inserts.
+  compress_map: true
+
+  # Dynamic mapping uses volatile QoS end-to-end. With latch=false, OctoMap can
+  # skip unused full/binary/cloud/marker output work when there are no readers.
+  # global planner and GlobalPlanManager are configured as volatile subscribers.
+  latch: false
+
+  # Free-space marker publication is expensive and not required for planning.
+  publish_free_space: false
+
+  # Visualization coloring only; no effect on planning.
+  use_height_map: false
+  colored_map: false
+
+  # --------------------------------------------------------------------------
+  # Advanced / upstream OctoMap defaults
+  # --------------------------------------------------------------------------
+  # These are not required for the current navigation setup, but are written
+  # explicitly here so the effective configuration is self-documenting.
+
+  # No preloaded .bt/.ot tree: build the navigation OctoMap online from Ouster.
+  #octomap_path: ""
+
+  # octomap_navigation.launch.py selects the simulation clock in mode:=sim.
+  # Global/map-frame X/Y pass-through limits. Upstream defaults are effectively
+  # unbounded (std::numeric_limits<double>::max()). These are NOT robot-centered
+  # rolling bounds.
+  point_cloud_min_x: -30.0
+  point_cloud_max_x:  30.0
+  point_cloud_min_y: -30.0
+  point_cloud_max_y:  30.0
+
+  # Minimum published 2D-map extent. 0.0 means no forced minimum size.
+  min_x_size: 30.0
+  min_y_size: 30.0
+
+  # Maximum octree traversal depth used when publishing the octree.
+  # 16 = full tree depth / finest configured resolution.
+  max_depth: 16
+
+  # Ground-segmentation baseline. These are intentionally close to upstream
+  # defaults; tune only after visualizing ground/non-ground behavior.
+  ground_filter.distance: 0.10
+  ground_filter.angle: 0.15  # rad, about 8.6 deg
+  ground_filter.plane_distance: 0.10
+
+  # Visualization defaults. They do not affect global planner obstacle geometry.
+  # Occupied = blue, free = green when those visualizations are enabled.
+  color.r: 0.0
+  color.g: 0.0
+  color.b: 1.0
+  color.a: 1.0
+
+  color_free.r: 0.0
+  color_free.g: 1.0
+  color_free.b: 0.0
+  color_free.a: 1.0
+
+  color_factor: 0.8
+
+  # --------------------------------------------------------------------------
+  # ROS 2 parameter-event QoS
+  # --------------------------------------------------------------------------
+  # Defaults verified from the installed ROS 2 Humble octomap_server.
+  # These affect /parameter_events only; they do NOT control the Ouster input,
+  # projected_map, or OctoMap map publishers.
+  qos_overrides./parameter_events.publisher.depth: 1000
+  qos_overrides./parameter_events.publisher.durability: volatile
+  qos_overrides./parameter_events.publisher.history: keep_last
+  qos_overrides./parameter_events.publisher.reliability: reliable

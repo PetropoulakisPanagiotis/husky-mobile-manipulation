@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LiDAR Filtering · Per-Instance Classes &amp; Actual Flow</title>
+<style>
+:root{color-scheme:dark;--bg:#0c131f;--panel:#111e2e;--text:#e7eef9;--muted:#aabbcf;--border:#34485f;--blue:#82c2ff;--green:#78d9b7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,"Noto Sans CJK SC",sans-serif}
+button,a{font:inherit}button{cursor:pointer;color:var(--text);background:#17283d;border:1px solid #4a6380;border-radius:6px;padding:6px 12px}
+button:hover{background:#243c58}button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px solid var(--blue);outline-offset:3px}a{color:var(--blue)}
+header{padding:16px 22px 10px}h1{font-size:22px;margin:0 0 3px}h2{font-size:18px;line-height:1.4;margin:6px 0 12px;overflow-wrap:anywhere}p{margin:0 0 12px}
+.subtitle{color:var(--muted);font-size:13px}.views{display:flex;gap:8px;padding:0 22px 12px;border-bottom:1px solid var(--border)}
+.views button[aria-selected=true]{background:#365574;border-color:#87b7e6}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:9px 22px;border-bottom:1px solid var(--border)}
+#zoom-value{width:54px;color:var(--muted);text-align:center}.legend{display:flex;gap:17px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legend .topic{color:var(--green)}
+#help{margin-left:auto;color:var(--muted);font-size:12px}.app{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:420px}
+.viewer{padding:12px;overflow:auto;scrollbar-color:#597494 var(--bg)}.paper{margin:auto;line-height:0}.paper>svg{display:block;width:100%;height:auto}
+aside{border-left:1px solid var(--border);background:var(--panel);padding:18px;overflow:auto}.context{font-size:12px;color:var(--green)}#package-name{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.label{margin:17px 0 6px;color:var(--muted);font-size:12px}.io-row{margin:10px 0}.io-row dt{font-size:12px;color:var(--muted);margin-bottom:2px}.io-row dd{margin:0;overflow-wrap:anywhere;font-size:14px}
+code{font:12px/1.6 ui-monospace,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere}ul{padding-left:18px;margin:4px 0 12px}li{margin:7px 0;overflow-wrap:anywhere;font-size:13px}
+#implementation-list{list-style:none;padding:0}#implementation-list li{padding:9px 0;border-bottom:1px solid var(--border)}#implementation-list code{display:block;color:var(--text)}#implementation-list a{font-size:12px}
+#source-path{display:block;margin:6px 0 9px;color:#caddf3}#source-link{margin-left:9px}#notice{font-size:12px;color:var(--muted);min-height:18px;margin-top:7px}
+#show-class{width:100%;margin:5px 0 8px}.footer{padding:9px 22px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+#flow-svg .flow-step.selected .stage-box{stroke:#9fd4ff;stroke-width:2.3;fill:#223d57}#flow-svg .process.selected .process-outline{stroke:#75a4d0;stroke-width:1.5}
+#class-svg .node{cursor:pointer}#class-svg .node text{pointer-events:none}#class-svg .node.dimmed{opacity:.22}#class-svg .edge.dimmed{opacity:.08}#class-svg .node.chosen{filter:drop-shadow(0 0 5px #83c5ff)}#class-svg .edge.related path{stroke:#bddcff;stroke-width:2}
+@media(max-width:1400px){.app{grid-template-columns:minmax(0,1fr);height:auto!important}.viewer{height:72vh;min-height:430px}aside{border-left:0;border-top:1px solid var(--border);overflow:visible}#help{margin-left:0}}
+@media(max-width:650px){header,.views,.toolbar,.footer{padding-left:12px;padding-right:12px}h1{font-size:19px}.views{flex-wrap:wrap}.legend{gap:9px}.viewer{min-height:350px}.app{min-height:350px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>LiDAR Filtering · Flow & Implementation</h1>
+ <div class="subtitle">feature/hsky-mobile-manipulation · Four independent packages under hsky_lidar_filtering/ · Core is an algorithm library, not an additional ROS process</div>
+</header>
+<nav class="views" role="tablist" aria-label="Diagram views">
+ <button id="view-flow" role="tab" type="button" aria-controls="flow-panel" aria-selected="true">Actual Filtering Flow</button>
+ <button id="view-classes" role="tab" type="button" aria-controls="class-panel" aria-selected="false">Instance Classes &amp; Calls</button>
+</nav>
+<div class="toolbar">
+ <button id="zoom-out" type="button" aria-label="Zoom out">−</button><span id="zoom-value"></span><button id="zoom-in" type="button" aria-label="Zoom in">＋</button>
+ <button id="fit-all" type="button">Fit diagram</button><button id="fit-width" type="button">Fit width</button>
+ <button id="show-all" type="button" hidden>Show all relationships</button>
+ <div id="flow-legend" class="legend"><span class="topic">━━▶ ROS Topic</span><span>Thin arrows: data dependencies within callbacks</span><span>Dashed box: optional</span></div>
+ <div id="class-legend" class="legend" hidden><span>◆──▶ owns</span><span>···▶ borrows</span><span>Blue: C++ call</span><span class="topic">Green: ROS Topic</span><span style="color:#e1c28d">Dashed: startup / config</span><span>Dashed boundary: package · Solid boundary: process</span></div>
+ <span id="help">Select a step to inspect input, operation, output, functions, and source</span>
+</div>
+<main class="app">
+ <section id="flow-panel" class="viewer" role="tabpanel" aria-labelledby="view-flow"><div id="flow-paper" class="paper"><svg id="flow-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 725" role="img" aria-label="Actual filtering flow: Ouster and Hokuyo feed Fusion, then Obstacle Filtering">
+<defs><marker id="topic-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#6fd2b0"/></marker><marker id="local-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#8fa4bf"/></marker></defs>
+<style>#flow-svg text{font-family:system-ui,"Noto Sans CJK SC",sans-serif;fill:#e7eef9}#flow-svg .sub{fill:#acbdd2;font-size:13px}#flow-svg .process-outline{fill:#101c2b;stroke:#3c5068;stroke-width:1}#flow-svg .stage-box{fill:#18283b;stroke:#4c627e;stroke-width:1}#flow-svg .optional{stroke-dasharray:4 3}#flow-svg .flow-step,#flow-svg .process-hit{cursor:pointer}#flow-svg .flow-step text,#flow-svg .process-hit text{pointer-events:none}#flow-svg .local{fill:none;stroke:#8fa4bf;stroke-width:1.4;marker-end:url(#local-arrow)}#flow-svg .flow-topic{fill:none;stroke:#6fd2b0;stroke-width:2.5;marker-end:url(#topic-arrow)}#flow-svg .topic-label{fill:#8ee0bf;font-size:13px}#flow-svg .optional-link{stroke-dasharray:4 3}</style>
+<text x="24" y="26" font-size="16">Actual Filtering Flow</text><text x="252" y="26" class="sub">4 ROS processes · Core algorithms run inside the sensor nodes</text>
+<g class="process" data-process="ouster"><rect class="process-outline" x="24" y="60" width="440" height="288" rx="10"/><g class="process-hit" data-process="ouster" role="button" tabindex="0" aria-label="Ouster SelfFilter: view implementation">
+<text x="40" y="86" font-size="19">Ouster SelfFilter</text>
+<text x="40" y="108" font-size="13" class="sub">pointcloud_self_filter_node</text>
+</g>
+<g class="flow-step" data-step="ouster_guard" id="step-ouster_guard" role="button" tabindex="0" aria-label="Timestamp / Layout / Decode: view implementation"><title>Timestamp / Layout / Decode</title><rect class="stage-box" x="40" y="124" width="408" height="31" rx="5"/>
+<text x="51" y="144.5" font-size="15">Timestamp / Layout / Decode</text>
+</g>
+<path class="local" d="M166 155V165"/>
+<g class="flow-step" data-step="ouster_mask" id="step-ouster_mask" role="button" tabindex="0" aria-label="URDF Arm / Gripper Mask: view implementation"><title>URDF Arm / Gripper Mask</title><rect class="stage-box" x="40" y="165" width="252" height="36" rx="5"/>
+<text x="51" y="188.0" font-size="15">URDF Arm / Gripper Mask</text>
+</g>
+<path class="local" d="M292 183H311"/>
+<g class="flow-step" data-step="ouster_full" id="step-ouster_full" role="button" tabindex="0" aria-label="Self-Filtered Cloud before Voxel: view implementation"><title>Self-Filtered Cloud · before Voxel</title><rect class="stage-box" x="314" y="163" width="134" height="72" rx="5"/>
+<text x="325" y="183" font-size="15">Self-Filtered</text>
+<text x="325" y="203" font-size="15">Cloud</text>
+<text x="325" y="223" font-size="13" class="sub">before Voxel</text>
+</g>
+<path class="local" d="M166 201V258"/>
+<g class="flow-step" data-step="ouster_voxel" id="step-ouster_voxel" role="button" tabindex="0" aria-label="Voxel I optional, default on: view implementation"><title>Voxel I: downsampling.enabled, default true</title><rect class="stage-box optional" x="40" y="260" width="408" height="36" rx="5"/>
+<text x="51" y="283.0" font-size="15">Voxel I · optional / on → original Record</text>
+</g>
+<text x="40" y="325" font-size="13" class="sub">Downsampled also → MOLA / OctoMap</text>
+</g>
+<g class="process" data-process="hokuyo"><rect class="process-outline" x="24" y="395" width="440" height="290" rx="10"/><g class="process-hit" data-process="hokuyo" role="button" tabindex="0" aria-label="Hokuyo SelfFilter: view implementation">
+<text x="40" y="421" font-size="19">Hokuyo SelfFilter</text>
+<text x="40" y="443" font-size="13" class="sub">laserscan_self_filter_node</text>
+</g>
+<g class="flow-step" data-step="hokuyo_project" id="step-hokuyo_project" role="button" tabindex="0" aria-label="Projection for Robot Mask: view implementation"><title>Projection for Robot Mask</title><rect class="stage-box" x="40" y="459" width="408" height="36" rx="5"/>
+<text x="51" y="482.0" font-size="15">Projection for Robot Mask</text>
+</g>
+<path class="local" d="M244 495V506"/>
+<g class="flow-step" data-step="hokuyo_mask" id="step-hokuyo_mask" role="button" tabindex="0" aria-label="Robot SelfFilter → keep_mask: view implementation"><title>Robot SelfFilter → keep_mask</title><rect class="stage-box" x="40" y="508" width="408" height="36" rx="5"/>
+<text x="51" y="531.0" font-size="15">Robot SelfFilter → keep_mask</text>
+</g>
+<path class="local" d="M244 544V551H139V562"/>
+<path class="local" d="M244 551H350V562"/>
+<g class="flow-step" data-step="hokuyo_scan" id="step-hokuyo_scan" role="button" tabindex="0" aria-label="Beam Reconstruction → LaserScan: view implementation"><title>Beam Reconstruction → LaserScan</title><rect class="stage-box" x="40" y="565" width="190" height="49" rx="5"/>
+<text x="51" y="586" font-size="15">LaserScan</text>
+<text x="51" y="605" font-size="12" class="sub">same indices / +inf</text>
+</g>
+<g class="flow-step" data-step="hokuyo_cloud" id="step-hokuyo_cloud" role="button" tabindex="0" aria-label="Filtered PointCloud Output: view implementation"><title>Filtered PointCloud Output</title><rect class="stage-box" x="248" y="565" width="200" height="49" rx="5"/>
+<text x="259" y="586" font-size="15">PointCloud Output</text>
+<text x="259" y="605" font-size="12" class="sub">filtered_cloud (default)</text>
+</g>
+<g class="flow-step" data-step="hokuyo_motion" id="step-hokuyo_motion" role="button" tabindex="0" aria-label="Optional Motion Compensation: view implementation"><title>Optional Motion Compensation</title><rect class="stage-box optional" x="40" y="633" width="408" height="31" rx="5"/>
+<text x="51" y="653.5" font-size="15">Motion Compensation · optional / off</text>
+</g>
+</g>
+<g class="process" data-process="fusion"><rect class="process-outline" x="574" y="210" width="360" height="340" rx="10"/><g class="process-hit" data-process="fusion" role="button" tabindex="0" aria-label="LiDAR Fusion: view implementation">
+<text x="590" y="236" font-size="19">LiDAR Fusion</text>
+<text x="590" y="258" font-size="13" class="sub">lidar_fusion_node</text>
+</g>
+<g class="flow-step" data-step="fusion_sync" id="step-fusion_sync" role="button" tabindex="0" aria-label="ApproximateTime + Timestamp Checks: view implementation"><title>ApproximateTime + Timestamp Checks</title><rect class="stage-box" x="590" y="274" width="328" height="47" rx="5"/>
+<text x="601" y="295" font-size="15">ApproximateTime</text>
+<text x="601" y="312" font-size="12" class="sub">Frame / Timestamp checks</text>
+</g>
+<path class="local" d="M754 321V333"/>
+<g class="flow-step" data-step="fusion_tf" id="step-fusion_tf" role="button" tabindex="0" aria-label="TF Alignment + Finite XYZ: view implementation"><title>TF Alignment + Finite XYZ</title><rect class="stage-box" x="590" y="336" width="328" height="47" rx="5"/>
+<text x="601" y="357" font-size="15">TF Alignment + Finite XYZ</text>
+<text x="601" y="374" font-size="12" class="sub">base_footprint @ newer Stamp</text>
+</g>
+<path class="local" d="M754 383V395"/>
+<g class="flow-step" data-step="fusion_merge" id="step-fusion_merge" role="button" tabindex="0" aria-label="Concatenate → Merged Cloud: view implementation"><title>Concatenate → Merged Cloud</title><rect class="stage-box" x="590" y="398" width="328" height="47" rx="5"/>
+<text x="601" y="419" font-size="15">Concatenate → Merged</text>
+<text x="601" y="436" font-size="12" class="sub">Ouster → Hokuyo</text>
+</g>
+<text x="590" y="478" font-size="14" class="sub">points_merged · XYZ PointCloud2</text>
+<g class="flow-step" data-step="fusion_watchdog" id="step-fusion_watchdog" role="button" tabindex="0" aria-label="Successful-output Watchdog: view implementation"><title>Successful-output Watchdog</title><rect class="stage-box optional" x="590" y="504" width="328" height="29" rx="5"/>
+<text x="601" y="523.5" font-size="15">Watchdog · output health</text>
+</g>
+</g>
+<g class="process" data-process="obstacle"><rect class="process-outline" x="1030" y="210" width="380" height="340" rx="10"/><g class="process-hit" data-process="obstacle" role="button" tabindex="0" aria-label="Obstacle Filter: view implementation">
+<text x="1046" y="236" font-size="19">Obstacle Filter</text>
+<text x="1046" y="258" font-size="13" class="sub">pointcloud_obstacle_filter_node</text>
+</g>
+<g class="flow-step" data-step="obstacle_guard" id="step-obstacle_guard" role="button" tabindex="0" aria-label="Frame / Layout / Decode: view implementation"><title>Frame / Layout / Decode</title><rect class="stage-box" x="1046" y="274" width="348" height="31" rx="5"/>
+<text x="1057" y="294.5" font-size="15">Frame / Layout / Decode</text>
+</g>
+<path class="local" d="M1220 305V316"/>
+<g class="flow-step" data-step="obstacle_envelope" id="step-obstacle_envelope" role="button" tabindex="0" aria-label="Static Envelope Recheck: view implementation"><title>Static Envelope Recheck</title><rect class="stage-box" x="1046" y="319" width="348" height="40" rx="5"/>
+<text x="1057" y="344.0" font-size="15">Static Envelope Recheck</text>
+</g>
+<path class="local" d="M1220 359V370"/>
+<g class="flow-step" data-step="obstacle_roi" id="step-obstacle_roi" role="button" tabindex="0" aria-label="ROI + Height: one traversal: view implementation"><title>ROI + Height: one traversal</title><rect class="stage-box" x="1046" y="373" width="348" height="40" rx="5"/>
+<text x="1057" y="398.0" font-size="15">ROI + Height · one traversal</text>
+</g>
+<path class="local" d="M1220 413V424"/>
+<g class="flow-step" data-step="obstacle_voxel" id="step-obstacle_voxel" role="button" tabindex="0" aria-label="Voxel II: Centroid: view implementation"><title>Voxel II: Centroid</title><rect class="stage-box" x="1046" y="427" width="348" height="40" rx="5"/>
+<text x="1057" y="452.0" font-size="15">Voxel II · Centroid</text>
+</g>
+<text x="1046" y="510" font-size="16">points_obstacles</text>
+<text x="1046" y="531" font-size="12" class="sub">XYZ PointCloud2 · input Header retained</text>
+</g>
+<path class="flow-topic" d="M448 278H520V294H590"/>
+<text x="475" y="244" font-size="13" class="topic-label">Ouster</text>
+<text x="475" y="261" font-size="13" class="topic-label">PointCloud2</text>
+<path class="flow-topic" d="M448 589H500V330H550V294H590"/>
+<text x="475" y="621" font-size="13" class="topic-label">Hokuyo</text>
+<text x="475" y="638" font-size="13" class="topic-label">PointCloud2</text>
+<path class="flow-topic" d="M918 421H1008V289H1046"/>
+<text x="944" y="385" font-size="13" class="topic-label">points_</text>
+<text x="944" y="402" font-size="13" class="topic-label">merged</text>
+<text x="24" y="718" font-size="14" class="sub">Green: ROS Topic messages  ·  Thin arrows: data dependencies within a Callback  ·  Optional stages use dashed outlines</text>
+<path class="local optional-link" data-conditional="motion_compensation" d="M139 614V633"/><path class="local optional-link" data-conditional="motion_compensation" d="M350 633V614"/>
+</svg>
+
+
+</div></section>
+ <section id="class-panel" class="viewer" role="tabpanel" aria-labelledby="view-classes" hidden><div id="class-paper" class="paper"><svg id="class-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 2250" role="img" aria-labelledby="instance-title instance-description">
+<title id="instance-title">Per-instance Class and function relationships</title>
+<desc id="instance-description">Ouster and Hokuyo each own independent ROS and Core objects. Ouster masks selected URDF Arm/Gripper and optional Wrist Camera Collision. Shared Envelope is injected at startup only for Hokuyo and Obstacle Filter. Their PointCloud2 Topics feed Fusion, then Obstacle Filter. Package boundaries show source ownership.</desc>
+<defs>
+ <marker id="instance-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#a6b8ce"/></marker>
+ <marker id="instance-diamond" markerWidth="10" markerHeight="8" refX="0" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 4L5 0L10 4L5 8Z" fill="#a6b8ce"/></marker>
+ <marker id="instance-topic-arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#78d9b7"/></marker>
+ <marker id="instance-startup-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#d8b578"/></marker>
+ <marker id="instance-call-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#82c2ff"/></marker>
+ </defs>
+ <style>
+ #class-svg text{fill:#e7eef9;font-family:system-ui,"Noto Sans CJK SC",sans-serif;pointer-events:none}
+ #class-svg .muted{fill:#b1c0d2}#class-svg .process-title{fill:#e7eef9}#class-svg .pkg-title{fill:#acbdd5}
+ #class-svg .process-frame{fill:#0e1927;stroke:#5b7089;stroke-width:1.2}
+ #class-svg .package-frame{fill:#121f30;stroke:#60778f;stroke-width:1;stroke-dasharray:6 4}
+ #class-svg .node-box{fill:#1b2c41;stroke:#59718d;stroke-width:1}
+ #class-svg .node.functions .node-box{stroke-dasharray:3 3}#class-svg .node.config .node-box{fill:#24303c}
+ #class-svg .instance-name{fill:#a8c7e9}#class-svg .node.chosen .node-box{stroke:#a5d5ff;stroke-width:2;fill:#294662}
+ #class-svg .edge path{fill:none;stroke:#a6b8ce;stroke-width:1.35;marker-end:url(#instance-arrow)}
+ #class-svg .edge.owns path{marker-start:url(#instance-diamond)}
+ #class-svg .edge.borrows path{stroke:#9aabc3;stroke-dasharray:2 4}
+ #class-svg .edge.startup path,#class-svg .edge.calls path{stroke:#d8b578;stroke-dasharray:6 4;marker-end:url(#instance-startup-arrow)}
+ #class-svg .edge.calls_runtime path{stroke:#82c2ff;stroke-width:1.8;marker-end:url(#instance-call-arrow)}
+ #class-svg .edge.topic path{stroke:#78d9b7;stroke-width:2.4;marker-end:url(#instance-topic-arrow)}
+ #class-svg .edge.topic text{fill:#8be5c3}#class-svg .edge.startup text{fill:#e1c28d}
+ #class-svg .edge.related path{stroke-width:2.4}#class-svg .edge.topic.related path{stroke:#a6f4d8;stroke-width:3}
+ #class-svg .edge.startup.related path,#class-svg .edge.calls.related path{stroke:#f2d39d}
+ </style>
+<text x="24" y="28" font-size="20" class="">Instance Classes &amp; Calls</text>
+<text x="340" y="28" font-size="15" class="muted">Independent objects per Process · dashed = Package · Namespace omitted</text>
+<g class="instance-cluster package-cluster" id="cluster-envelope" data-package="hsky_robot_envelope" data-process="shared"><rect class="package-frame" x="24" y="52" width="680" height="174" rx="9"/>
+<text x="40" y="79" font-size="17" class="pkg-title">hsky_robot_envelope</text>
+<text x="40" y="101" font-size="14" class="muted">Shared configuration · startup only</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-sensor_launch" data-package="hsky_self_filtering_ros" data-process="shared"><rect class="package-frame" x="752" y="52" width="350" height="174" rx="9"/>
+<text x="768" y="79" font-size="17" class="pkg-title">hsky_self_filtering_ros</text>
+<text x="768" y="101" font-size="14" class="muted">Launch · startup only</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-obstacle_launch" data-package="hsky_obstacle_filtering" data-process="shared"><rect class="package-frame" x="1120" y="52" width="336" height="174" rx="9"/>
+<text x="1136" y="79" font-size="17" class="pkg-title">hsky_obstacle_filtering</text>
+<text x="1136" y="101" font-size="14" class="muted">Launch · startup only</text>
+</g>
+<g class="instance-cluster process-cluster" id="cluster-ouster" data-package="" data-process="ouster"><rect class="process-frame" x="24" y="282" width="680" height="922" rx="9"/>
+<text x="40" y="309" font-size="20" class="process-title">Ouster instance</text>
+<text x="40" y="331" font-size="14" class="muted">/ouster_self_filter · pointcloud_self_filter_node</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-ouster_ros" data-package="hsky_self_filtering_ros" data-process="ouster"><rect class="package-frame" x="40" y="344" width="648" height="354" rx="9"/>
+<text x="56" y="371" font-size="17" class="pkg-title">hsky_self_filtering_ros</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-ouster_core" data-package="hsky_self_filtering_core" data-process="ouster"><rect class="package-frame" x="40" y="726" width="648" height="442" rx="9"/>
+<text x="56" y="753" font-size="17" class="pkg-title">hsky_self_filtering_core</text>
+</g>
+<g class="instance-cluster process-cluster" id="cluster-hokuyo" data-package="" data-process="hokuyo"><rect class="process-frame" x="752" y="282" width="704" height="922" rx="9"/>
+<text x="768" y="309" font-size="20" class="process-title">Hokuyo instance</text>
+<text x="768" y="331" font-size="14" class="muted">/hokuyo_self_filter · laserscan_self_filter_node</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-hokuyo_ros" data-package="hsky_self_filtering_ros" data-process="hokuyo"><rect class="package-frame" x="768" y="344" width="672" height="354" rx="9"/>
+<text x="784" y="371" font-size="17" class="pkg-title">hsky_self_filtering_ros</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-hokuyo_core" data-package="hsky_self_filtering_core" data-process="hokuyo"><rect class="package-frame" x="768" y="726" width="672" height="442" rx="9"/>
+<text x="784" y="753" font-size="17" class="pkg-title">hsky_self_filtering_core</text>
+</g>
+<g class="instance-cluster process-cluster" id="cluster-fusion" data-package="" data-process="fusion"><rect class="process-frame" x="24" y="1370" width="1432" height="330" rx="9"/>
+<text x="40" y="1397" font-size="20" class="process-title">Fusion instance</text>
+<text x="40" y="1419" font-size="14" class="muted">/lidar_fusion · lidar_fusion_node</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-fusion_pkg" data-package="hsky_lidar_fusion" data-process="fusion"><rect class="package-frame" x="40" y="1426" width="1400" height="252" rx="9"/>
+<text x="56" y="1453" font-size="17" class="pkg-title">hsky_lidar_fusion</text>
+</g>
+<g class="instance-cluster process-cluster" id="cluster-obstacle" data-package="" data-process="obstacle"><rect class="process-frame" x="24" y="1810" width="1432" height="374" rx="9"/>
+<text x="40" y="1837" font-size="20" class="process-title">Obstacle Filter instance</text>
+<text x="40" y="1859" font-size="14" class="muted">/pointcloud_obstacle_filter · pointcloud_obstacle_filter_node</text>
+</g>
+<g class="instance-cluster package-cluster" id="cluster-obstacle_pkg" data-package="hsky_obstacle_filtering" data-process="obstacle"><rect class="package-frame" x="40" y="1866" width="1400" height="296" rx="9"/>
+<text x="56" y="1893" font-size="17" class="pkg-title">hsky_obstacle_filtering</text>
+</g>
+<g id="edge-0" class="edge startup " data-from="shared_Yaml" data-to="shared_Envelope" data-kind="startup"><title>read the single Bounds / Margin definition</title><path d="M328 153L376 153"/>
+</g>
+<g id="edge-1" class="edge startup " data-from="shared_Envelope" data-to="shared_HokuyoLaunch" data-kind="startup"><title>load_envelope() / bounds_3d(&#x27;self_filter&#x27;)</title><path d="M620 116L620 108L1010 108L1010 116"/>
+</g>
+<g id="edge-2" class="edge startup " data-from="shared_Envelope" data-to="shared_ObstacleLaunch" data-kind="startup"><title>load_envelope() / bounds_3d()</title><path d="M620 116L620 108L1288 108L1288 116"/>
+</g>
+<g id="edge-3" class="edge owns " data-from="ouster_Host" data-to="ouster_Config" data-kind="owns"><title>config_manager_; initialize() → loadParameters()</title><path d="M352 420L388 420"/>
+</g>
+<g id="edge-4" class="edge owns " data-from="ouster_Host" data-to="ouster_PCFront" data-kind="owns"><title>frontend_; initialize() → start() once</title><path d="M202 458L202 492"/>
+</g>
+<g id="edge-5" class="edge borrows " data-from="ouster_PCFront" data-to="ouster_Host" data-kind="borrows"><title>host_; reportPublished() / reportDropped()</title><path d="M352 516L368 516L368 444L352 444"/>
+</g>
+<g id="edge-6" class="edge owns " data-from="ouster_Host" data-to="ouster_ROSTF" data-kind="owns"><title>transform_provider_; tf_buffer_ / tf_listener_ remain Host members</title><path d="M330 458L330 478L532 478L532 492"/>
+</g>
+<g id="edge-7" class="edge owns " data-from="ouster_PCFront" data-to="ouster_PCAdapter" data-kind="owns"><title>frame_adapter_; Callback → processMessage()</title><path d="M202 568L202 602"/>
+</g>
+<g id="edge-8" class="edge owns " data-from="ouster_PCAdapter" data-to="ouster_SelfPipeline" data-kind="owns"><title>frame_pipeline_; processMessage() → processFrame()</title><path d="M306 678L306 774"/>
+</g>
+<g id="edge-9" class="edge owns " data-from="ouster_SelfPipeline" data-to="ouster_Mask" data-kind="owns"><title>mask_filter_; processFrame() → processFilter()</title><path d="M202 844L202 880"/>
+</g>
+<g id="edge-10" class="edge owns " data-from="ouster_Mask" data-to="ouster_Group" data-kind="owns"><title>check_group_; processFilter() → updateFromTransforms()</title><path d="M202 950L202 986"/>
+</g>
+<g id="edge-11" class="edge owns " data-from="ouster_Mask" data-to="ouster_Calculator" data-kind="owns"><title>mask_calculator_; processFilter() → computeMask()</title><path d="M330 950L330 970L532 970L532 986"/>
+</g>
+<g id="edge-12" class="edge borrows " data-from="ouster_Calculator" data-to="ouster_Group" data-kind="borrows"><title>same check_group_ : read-only queries</title><path d="M388 1022L352 1022"/>
+</g>
+<g id="edge-13" class="edge owns " data-from="ouster_Group" data-to="ouster_Bodies" data-kind="owns"><title>units_[i].body; unique collision geometry</title><path d="M202 1056L202 1092"/>
+</g>
+<g id="edge-14" class="edge borrows " data-from="ouster_SelfPipeline" data-to="ouster_ROSTF" data-kind="borrows"><title>transform_provider_; lookupTransform()</title><path d="M352 804L360 804L360 530L388 530"/>
+</g>
+<g id="edge-15" class="edge borrows " data-from="ouster_Mask" data-to="ouster_ROSTF" data-kind="borrows"><title>tf_provider_; same instance TransformProvider reference</title><path d="M352 918L380 918L380 550L388 550"/>
+</g>
+<g id="edge-16" class="edge calls " data-from="ouster_Host" data-to="ouster_ModelBuild" data-kind="calls"><title>initialize() → buildCollisionBodies(parameters.model_source); once</title><path d="M330 382L330 366L700 366L700 810L676 810"/>
+</g>
+<g id="edge-17" class="edge calls " data-from="ouster_ModelBuild" data-to="ouster_Bodies" data-kind="calls"><title>construct → move through Frontend / Adapter → CheckGroup; startup</title><path d="M676 830L694 830L694 1124L676 1124"/>
+</g>
+<g id="edge-18" class="edge owns " data-from="ouster_PCAdapter" data-to="ouster_RepVoxel" data-kind="owns"><title>first_point_voxel_; enabled=true gates selectMask() using the same Core keep_mask</title><path d="M352 640L374 640L374 862L532 862L532 880"/>
+</g>
+<g id="edge-19" class="edge owns " data-from="hokuyo_Host" data-to="hokuyo_Config" data-kind="owns"><title>config_manager_; initialize() → loadParameters()</title><path d="M1080 420L1116 420"/>
+</g>
+<g id="edge-20" class="edge owns " data-from="hokuyo_Host" data-to="hokuyo_LSFront" data-kind="owns"><title>frontend_; initialize() → start() once</title><path d="M930 458L930 492"/>
+</g>
+<g id="edge-21" class="edge borrows " data-from="hokuyo_LSFront" data-to="hokuyo_Host" data-kind="borrows"><title>host_; reportPublished() / reportDropped()</title><path d="M1080 516L1096 516L1096 444L1080 444"/>
+</g>
+<g id="edge-22" class="edge owns " data-from="hokuyo_Host" data-to="hokuyo_ROSTF" data-kind="owns"><title>transform_provider_; tf_buffer_ / tf_listener_ remain Host members</title><path d="M1058 458L1058 478L1260 478L1260 492"/>
+</g>
+<g id="edge-23" class="edge owns " data-from="hokuyo_LSFront" data-to="hokuyo_LSAdapter" data-kind="owns"><title>frame_adapter_; Callback → processMessage()</title><path d="M930 568L930 602"/>
+</g>
+<g id="edge-24" class="edge owns " data-from="hokuyo_LSAdapter" data-to="hokuyo_SelfPipeline" data-kind="owns"><title>frame_pipeline_; processMessage() → processFrame()</title><path d="M1034 678L1034 774"/>
+</g>
+<g id="edge-25" class="edge owns " data-from="hokuyo_SelfPipeline" data-to="hokuyo_Mask" data-kind="owns"><title>mask_filter_; processFrame() → processFilter()</title><path d="M930 844L930 880"/>
+</g>
+<g id="edge-26" class="edge owns " data-from="hokuyo_Mask" data-to="hokuyo_Group" data-kind="owns"><title>check_group_; processFilter() → updateFromTransforms()</title><path d="M930 950L930 986"/>
+</g>
+<g id="edge-27" class="edge owns " data-from="hokuyo_Mask" data-to="hokuyo_Calculator" data-kind="owns"><title>mask_calculator_; processFilter() → computeMask()</title><path d="M1058 950L1058 970L1260 970L1260 986"/>
+</g>
+<g id="edge-28" class="edge borrows " data-from="hokuyo_Calculator" data-to="hokuyo_Group" data-kind="borrows"><title>same check_group_ : read-only queries</title><path d="M1116 1022L1080 1022"/>
+</g>
+<g id="edge-29" class="edge owns " data-from="hokuyo_Group" data-to="hokuyo_Bodies" data-kind="owns"><title>units_[i].body; unique collision geometry</title><path d="M930 1056L930 1092"/>
+</g>
+<g id="edge-30" class="edge borrows " data-from="hokuyo_SelfPipeline" data-to="hokuyo_ROSTF" data-kind="borrows"><title>transform_provider_; lookupTransform()</title><path d="M1080 804L1088 804L1088 530L1116 530"/>
+</g>
+<g id="edge-31" class="edge borrows " data-from="hokuyo_Mask" data-to="hokuyo_ROSTF" data-kind="borrows"><title>tf_provider_; same instance TransformProvider reference</title><path d="M1080 918L1108 918L1108 550L1116 550"/>
+</g>
+<g id="edge-32" class="edge calls " data-from="hokuyo_Host" data-to="hokuyo_ModelBuild" data-kind="calls"><title>initialize() → buildCollisionBodies(parameters.model_source); once</title><path d="M1058 382L1058 366L1428 366L1428 810L1404 810"/>
+</g>
+<g id="edge-33" class="edge calls " data-from="hokuyo_ModelBuild" data-to="hokuyo_Bodies" data-kind="calls"><title>construct → move through Frontend / Adapter → CheckGroup; startup</title><path d="M1404 830L1422 830L1422 1124L1404 1124"/>
+</g>
+<g id="edge-34" class="edge owns " data-from="hokuyo_LSAdapter" data-to="hokuyo_Projection" data-kind="owns"><title>laser_projection_; projectLaser() / optional transformLaserScanToPointCloud()</title><path d="M1080 640L1116 640"/>
+</g>
+<g id="edge-35" class="edge startup " data-from="shared_OusterLaunch" data-to="ouster_Config" data-kind="startup"><title>URDF robot_description; selected Arm/Gripper; filter_frame uses configured default</title><path d="M844 190L844 254L532 254L532 382"/>
+</g>
+<g id="edge-36" class="edge startup " data-from="shared_HokuyoLaunch" data-to="hokuyo_Config" data-kind="startup"><title>attached_boxes.vehicle_envelope.* + filter_frame</title><path d="M1010 190L1010 254L1260 254L1260 382"/>
+</g>
+<g id="edge-37" class="edge calls_runtime " data-from="fusion_Fusion" data-to="fusion_FusionFunctions" data-kind="calls_runtime"><title>fusionCallback() → transformFiniteCloud() → readPointCloud2Xyz(); then concatenateClouds()</title><path d="M676 1538L816 1538"/>
+<text x="698" y="1524" font-size="14" class="">calls</text>
+</g>
+<g id="edge-38" class="edge owns " data-from="obstacle_ObstacleNode" data-to="obstacle_ObstaclePipeline" data-kind="owns"><title>pipeline_; cloudCallback() → process()</title><path d="M352 1964L430 1964"/>
+</g>
+<g id="edge-39" class="edge owns " data-from="obstacle_ObstaclePipeline" data-to="obstacle_ROI" data-kind="owns"><title>roi_height_filter_; process() → accepts()</title><path d="M730 1964L816 1964"/>
+</g>
+<g id="edge-40" class="edge owns " data-from="obstacle_ObstaclePipeline" data-to="obstacle_Centroid" data-kind="owns"><title>centroid_voxel_; process() → process() after ROI / Height</title><path d="M580 2010L580 2086L816 2086"/>
+</g>
+<g id="edge-41" class="edge startup " data-from="shared_ObstacleLaunch" data-to="obstacle_ObstacleNode" data-kind="startup"><title>Merged Topic from Fusion; filter_frame + envelope.min / max; startup only</title><path d="M1436 153L1468 153L1468 1768L16 1768L16 1964L52 1964"/>
+</g>
+<g id="edge-42" class="edge topic topic-link" data-from="ouster_PCFront" data-to="fusion_Fusion" data-kind="topic"><title>sensors/lidar/ouster/points_downsampled (default)
+PointCloud2; in the composed launch, Fusion follows output_topic from the local Ouster filter preset</title><path d="M52 548L12 548L12 1250L350 1250L350 1464"/>
+<text x="32" y="1236" font-size="14" class="">sensors/lidar/ouster/points_downsampled</text>
+<text x="32" y="1274" font-size="14" class="">Voxel I on/off · also → MOLA / OctoMap</text>
+</g>
+<g id="edge-43" class="edge topic topic-link" data-from="hokuyo_LSFront" data-to="fusion_Fusion" data-kind="topic"><title>sensors/lidar/hokuyo/points_self_filtered (default)
+PointCloud2; in the composed launch, Fusion follows output_cloud_topic from the local Hokuyo filter preset</title><path d="M780 548L740 548L740 1304L620 1304L620 1464"/>
+<text x="770" y="1288" font-size="14" class="">sensors/lidar/hokuyo/points_self_filtered</text>
+<text x="770" y="1310" font-size="14" class="">PointCloud2 · independent Filtered Scan output</text>
+</g>
+<g id="edge-44" class="edge topic topic-link" data-from="fusion_Fusion" data-to="obstacle_ObstacleNode" data-kind="topic"><title>sensors/lidar/fused/points_merged (default)
+The composed launch connects the Obstacle Filter to the configured Fusion output. XYZ PointCloud2; base_footprint; timestamp aligned through odom.</title><path d="M330 1612L330 1712L740 1712L740 1906L330 1906L330 1918"/>
+<text x="350" y="1730" font-size="14" class="">sensors/lidar/fused/points_merged</text>
+<text x="350" y="1752" font-size="14" class="">XYZ PointCloud2 · base_footprint</text>
+</g>
+<g id="node-shared_Yaml" class="node config" data-process="shared" data-package="hsky_robot_envelope"><title>shared definition : robot_envelope.yaml</title><rect class="node-box" x="44" y="116" width="284" height="74" rx="5"/>
+<text x="56" y="136" font-size="14" class="instance-name">shared definition</text>
+<text x="56" y="158" font-size="16" class="">robot_envelope.yaml</text>
+</g>
+<g id="node-shared_Envelope" class="node config" data-process="shared" data-package="hsky_robot_envelope"><title>Python config value : RobotEnvelope / load_envelope()</title><rect class="node-box" x="376" y="116" width="306" height="74" rx="5"/>
+<text x="388" y="136" font-size="14" class="instance-name">Python config value</text>
+<text x="388" y="158" font-size="16" class="">load_envelope() → RobotEnvelope</text>
+</g>
+<g id="node-shared_OusterLaunch" class="node config" data-process="shared" data-package="hsky_self_filtering_ros"><title>sensor=ouster : self_filter.launch.py</title><rect class="node-box" x="772" y="116" width="144" height="74" rx="5"/>
+<text x="784" y="136" font-size="14" class="instance-name">sensor=ouster</text>
+<text x="784" y="158" font-size="14" class="">self_filter</text>
+<text x="784" y="179" font-size="14" class="">.launch.py</text>
+</g>
+<g id="node-shared_HokuyoLaunch" class="node config" data-process="shared" data-package="hsky_self_filtering_ros"><title>sensor=hokuyo : self_filter.launch.py</title><rect class="node-box" x="938" y="116" width="144" height="74" rx="5"/>
+<text x="950" y="136" font-size="14" class="instance-name">sensor=hokuyo</text>
+<text x="950" y="158" font-size="14" class="">self_filter</text>
+<text x="950" y="179" font-size="14" class="">.launch.py</text>
+</g>
+<g id="node-shared_ObstacleLaunch" class="node config" data-process="shared" data-package="hsky_obstacle_filtering"><title>startup caller : pointcloud_obstacle_filter.launch.py</title><rect class="node-box" x="1140" y="116" width="296" height="74" rx="5"/>
+<text x="1152" y="136" font-size="14" class="instance-name">startup caller</text>
+<text x="1152" y="158" font-size="16" class="">pointcloud_obstacle_filter</text>
+<text x="1152" y="179" font-size="14" class="">.launch.py</text>
+</g>
+<g id="node-ouster_Host" class="node class" data-process="ouster" data-package="hsky_self_filtering_ros"><title>node : SelfFilterNodeHost</title><rect class="node-box" x="52" y="382" width="300" height="76" rx="5"/>
+<text x="64" y="402" font-size="14" class="instance-name">node</text>
+<text x="64" y="424" font-size="16" class="">SelfFilterNodeHost</text>
+<text x="64" y="445" font-size="14" class="">initialize() · once</text>
+</g>
+<g id="node-ouster_Config" class="node class" data-process="ouster" data-package="hsky_self_filtering_ros"><title>config_manager_ : ConfigManager</title><rect class="node-box" x="388" y="382" width="288" height="76" rx="5"/>
+<text x="400" y="402" font-size="14" class="instance-name">config_manager_</text>
+<text x="400" y="424" font-size="16" class="">ConfigManager</text>
+<text x="400" y="445" font-size="14" class="">loadParameters() · startup</text>
+</g>
+<g id="node-ouster_PCFront" class="node class" data-process="ouster" data-package="hsky_self_filtering_ros"><title>frontend_ : PointCloudFrontend</title><rect class="node-box" x="52" y="492" width="300" height="76" rx="5"/>
+<text x="64" y="512" font-size="14" class="instance-name">frontend_</text>
+<text x="64" y="534" font-size="16" class="">PointCloudFrontend</text>
+<text x="64" y="555" font-size="14" class="">cloudCallback()</text>
+</g>
+<g id="node-ouster_ROSTF" class="node class" data-process="ouster" data-package="hsky_self_filtering_ros"><title>transform_provider_ : Ros2TransformProvider</title><rect class="node-box" x="388" y="492" width="288" height="76" rx="5"/>
+<text x="400" y="512" font-size="14" class="instance-name">transform_provider_</text>
+<text x="400" y="534" font-size="16" class="">Ros2TransformProvider</text>
+<text x="400" y="555" font-size="14" class="">implements TransformProvider</text>
+</g>
+<g id="node-ouster_PCAdapter" class="node class" data-process="ouster" data-package="hsky_self_filtering_ros"><title>frame_adapter_ : TypedPointCloudFrameAdapter&lt;PointT&gt;</title><rect class="node-box" x="52" y="602" width="300" height="76" rx="5"/>
+<text x="64" y="622" font-size="14" class="instance-name">frame_adapter_</text>
+<text x="64" y="644" font-size="16" class="">TypedPointCloudFrameAdapter</text>
+<text x="64" y="665" font-size="14" class="">&lt;PointT&gt; · processMessage()</text>
+</g>
+<g id="node-ouster_SelfPipeline" class="node class" data-process="ouster" data-package="hsky_self_filtering_core"><title>frame_pipeline_ : SelfFilterFramePipeline&lt;PointT&gt;</title><rect class="node-box" x="52" y="774" width="300" height="70" rx="5"/>
+<text x="64" y="794" font-size="14" class="instance-name">frame_pipeline_</text>
+<text x="64" y="816" font-size="16" class="">SelfFilterFramePipeline&lt;PointT&gt;</text>
+<text x="64" y="837" font-size="14" class="">processFrame()</text>
+</g>
+<g id="node-ouster_ModelBuild" class="node functions" data-process="ouster" data-package="hsky_self_filtering_core"><title>startup free function : buildCollisionBodies()</title><rect class="node-box" x="388" y="774" width="288" height="70" rx="5"/>
+<text x="400" y="794" font-size="14" class="instance-name">startup free function</text>
+<text x="400" y="816" font-size="16" class="">buildCollisionBodies()</text>
+<text x="400" y="837" font-size="14" class="">URDF Arm / Gripper</text>
+</g>
+<g id="node-ouster_Mask" class="node class" data-process="ouster" data-package="hsky_self_filtering_core"><title>mask_filter_ : MaskFilter&lt;PointT&gt;</title><rect class="node-box" x="52" y="880" width="300" height="70" rx="5"/>
+<text x="64" y="900" font-size="14" class="instance-name">mask_filter_</text>
+<text x="64" y="922" font-size="16" class="">MaskFilter&lt;PointT&gt;</text>
+<text x="64" y="943" font-size="14" class="">processFilter()</text>
+</g>
+<g id="node-ouster_RepVoxel" class="node class" data-process="ouster" data-package="hsky_self_filtering_core"><title>first_point_voxel_ : FirstPointVoxelDownsampler</title><rect class="node-box" x="388" y="880" width="288" height="70" rx="5"/>
+<text x="400" y="900" font-size="14" class="instance-name">first_point_voxel_</text>
+<text x="400" y="922" font-size="16" class="">FirstPointVoxelDownsampler</text>
+<text x="400" y="943" font-size="14" class="">selectMask() · enabled only</text>
+</g>
+<g id="node-ouster_Group" class="node class" data-process="ouster" data-package="hsky_self_filtering_core"><title>check_group_ : CheckGroup</title><rect class="node-box" x="52" y="986" width="300" height="70" rx="5"/>
+<text x="64" y="1006" font-size="14" class="instance-name">check_group_</text>
+<text x="64" y="1028" font-size="16" class="">CheckGroup</text>
+<text x="64" y="1049" font-size="14" class="">updateFromTransforms()</text>
+</g>
+<g id="node-ouster_Calculator" class="node class" data-process="ouster" data-package="hsky_self_filtering_core"><title>mask_calculator_ : FilterMaskCalculator&lt;PointT&gt;</title><rect class="node-box" x="388" y="986" width="288" height="70" rx="5"/>
+<text x="400" y="1006" font-size="14" class="instance-name">mask_calculator_</text>
+<text x="400" y="1028" font-size="16" class="">FilterMaskCalculator&lt;PointT&gt;</text>
+<text x="400" y="1049" font-size="14" class="">computeMask()</text>
+</g>
+<g id="node-ouster_Bodies" class="node class" data-process="ouster" data-package="hsky_self_filtering_core"><title>units_[i].body : Body collision geometry</title><rect class="node-box" x="52" y="1092" width="624" height="64" rx="5"/>
+<text x="64" y="1112" font-size="14" class="instance-name">units_[i].body</text>
+<text x="64" y="1134" font-size="16" class="">Body · collision geometry / copied Shape dimensions</text>
+</g>
+<g id="node-hokuyo_Host" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_ros"><title>node : SelfFilterNodeHost</title><rect class="node-box" x="780" y="382" width="300" height="76" rx="5"/>
+<text x="792" y="402" font-size="14" class="instance-name">node</text>
+<text x="792" y="424" font-size="16" class="">SelfFilterNodeHost</text>
+<text x="792" y="445" font-size="14" class="">initialize() · once</text>
+</g>
+<g id="node-hokuyo_Config" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_ros"><title>config_manager_ : ConfigManager</title><rect class="node-box" x="1116" y="382" width="288" height="76" rx="5"/>
+<text x="1128" y="402" font-size="14" class="instance-name">config_manager_</text>
+<text x="1128" y="424" font-size="16" class="">ConfigManager</text>
+<text x="1128" y="445" font-size="14" class="">loadParameters() · startup</text>
+</g>
+<g id="node-hokuyo_LSFront" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_ros"><title>frontend_ : LaserScanFrontend</title><rect class="node-box" x="780" y="492" width="300" height="76" rx="5"/>
+<text x="792" y="512" font-size="14" class="instance-name">frontend_</text>
+<text x="792" y="534" font-size="16" class="">LaserScanFrontend</text>
+<text x="792" y="555" font-size="14" class="">scanCallback()</text>
+</g>
+<g id="node-hokuyo_ROSTF" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_ros"><title>transform_provider_ : Ros2TransformProvider</title><rect class="node-box" x="1116" y="492" width="288" height="76" rx="5"/>
+<text x="1128" y="512" font-size="14" class="instance-name">transform_provider_</text>
+<text x="1128" y="534" font-size="16" class="">Ros2TransformProvider</text>
+<text x="1128" y="555" font-size="14" class="">implements TransformProvider</text>
+</g>
+<g id="node-hokuyo_LSAdapter" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_ros"><title>frame_adapter_ : LaserScanFrameAdapterImpl</title><rect class="node-box" x="780" y="602" width="300" height="76" rx="5"/>
+<text x="792" y="622" font-size="14" class="instance-name">frame_adapter_</text>
+<text x="792" y="644" font-size="16" class="">LaserScanFrameAdapterImpl</text>
+<text x="792" y="665" font-size="14" class="">processMessage()</text>
+</g>
+<g id="node-hokuyo_Projection" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_ros"><title>laser_projection_ : LaserGeometryProjection</title><rect class="node-box" x="1116" y="602" width="288" height="76" rx="5"/>
+<text x="1128" y="622" font-size="14" class="instance-name">laser_projection_</text>
+<text x="1128" y="644" font-size="16" class="">LaserGeometryProjection</text>
+<text x="1128" y="665" font-size="14" class="">implements LaserScanProjection</text>
+</g>
+<g id="node-hokuyo_SelfPipeline" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_core"><title>frame_pipeline_ : SelfFilterFramePipeline&lt;pcl::PointXYZ&gt;</title><rect class="node-box" x="780" y="774" width="300" height="70" rx="5"/>
+<text x="792" y="794" font-size="14" class="instance-name">frame_pipeline_</text>
+<text x="792" y="816" font-size="16" class="">SelfFilterFramePipeline</text>
+<text x="792" y="837" font-size="14" class="">PointXYZ · processFrame()</text>
+</g>
+<g id="node-hokuyo_ModelBuild" class="node functions" data-process="hokuyo" data-package="hsky_self_filtering_core"><title>startup free function : buildCollisionBodies()</title><rect class="node-box" x="1116" y="774" width="288" height="70" rx="5"/>
+<text x="1128" y="794" font-size="14" class="instance-name">startup free function</text>
+<text x="1128" y="816" font-size="16" class="">buildCollisionBodies()</text>
+<text x="1128" y="837" font-size="14" class="">Envelope Box · default</text>
+</g>
+<g id="node-hokuyo_Mask" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_core"><title>mask_filter_ : MaskFilter&lt;pcl::PointXYZ&gt;</title><rect class="node-box" x="780" y="880" width="300" height="70" rx="5"/>
+<text x="792" y="900" font-size="14" class="instance-name">mask_filter_</text>
+<text x="792" y="922" font-size="16" class="">MaskFilter&lt;PointXYZ&gt;</text>
+<text x="792" y="943" font-size="14" class="">processFilter()</text>
+</g>
+<g id="node-hokuyo_Group" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_core"><title>check_group_ : CheckGroup</title><rect class="node-box" x="780" y="986" width="300" height="70" rx="5"/>
+<text x="792" y="1006" font-size="14" class="instance-name">check_group_</text>
+<text x="792" y="1028" font-size="16" class="">CheckGroup</text>
+<text x="792" y="1049" font-size="14" class="">updateFromTransforms()</text>
+</g>
+<g id="node-hokuyo_Calculator" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_core"><title>mask_calculator_ : FilterMaskCalculator&lt;pcl::PointXYZ&gt;</title><rect class="node-box" x="1116" y="986" width="288" height="70" rx="5"/>
+<text x="1128" y="1006" font-size="14" class="instance-name">mask_calculator_</text>
+<text x="1128" y="1028" font-size="16" class="">FilterMaskCalculator</text>
+<text x="1128" y="1049" font-size="14" class="">PointXYZ · computeMask()</text>
+</g>
+<g id="node-hokuyo_Bodies" class="node class" data-process="hokuyo" data-package="hsky_self_filtering_core"><title>units_[i].body : Body collision geometry</title><rect class="node-box" x="780" y="1092" width="624" height="64" rx="5"/>
+<text x="792" y="1112" font-size="14" class="instance-name">units_[i].body</text>
+<text x="792" y="1134" font-size="16" class="">Body · collision geometry / copied Shape dimensions</text>
+</g>
+<g id="node-fusion_Fusion" class="node class" data-process="fusion" data-package="hsky_lidar_fusion"><title>node : PointCloudFusionNode</title><rect class="node-box" x="52" y="1464" width="624" height="148" rx="5"/>
+<text x="64" y="1484" font-size="14" class="instance-name">node</text>
+<text x="64" y="1506" font-size="16" class="">PointCloudFusionNode</text>
+<text x="64" y="1527" font-size="14" class="">fusionCallback() → transformFiniteCloud()</text>
+<text x="64" y="1548" font-size="14" class="">owns Subscribers / Synchronizer / TF / Publisher</text>
+<text x="64" y="1569" font-size="14" class="">watchdogCallback() · independent Timer</text>
+</g>
+<g id="node-fusion_FusionFunctions" class="node functions" data-process="fusion" data-package="hsky_lidar_fusion"><title>free functions : fusion_core.hpp · Free Functions</title><rect class="node-box" x="816" y="1464" width="612" height="148" rx="5"/>
+<text x="828" y="1484" font-size="14" class="instance-name">free functions</text>
+<text x="828" y="1506" font-size="16" class="">fusion_core.hpp · Free Functions</text>
+<text x="828" y="1527" font-size="14" class="">transformFiniteCloud() → readPointCloud2Xyz()</text>
+<text x="828" y="1548" font-size="14" class="">concatenateClouds()</text>
+</g>
+<g id="node-obstacle_ObstacleNode" class="node class" data-process="obstacle" data-package="hsky_obstacle_filtering"><title>node : PointCloudObstacleFilterNode</title><rect class="node-box" x="52" y="1918" width="300" height="92" rx="5"/>
+<text x="64" y="1938" font-size="14" class="instance-name">node</text>
+<text x="64" y="1960" font-size="16" class="">PointCloudObstacleFilterNode</text>
+<text x="64" y="1981" font-size="14" class="">check names → decode XYZ</text>
+<text x="64" y="2002" font-size="14" class="">PUB points_obstacles</text>
+</g>
+<g id="node-obstacle_ObstaclePipeline" class="node class" data-process="obstacle" data-package="hsky_obstacle_filtering"><title>pipeline_ : ObstacleFilterPipeline</title><rect class="node-box" x="430" y="1918" width="300" height="92" rx="5"/>
+<text x="442" y="1938" font-size="14" class="instance-name">pipeline_</text>
+<text x="442" y="1960" font-size="16" class="">ObstacleFilterPipeline</text>
+<text x="442" y="1981" font-size="14" class="">process()</text>
+<text x="442" y="2002" font-size="14" class="">Envelope → ROI / Height → Voxel II</text>
+</g>
+<g id="node-obstacle_ROI" class="node class" data-process="obstacle" data-package="hsky_obstacle_filtering"><title>roi_height_filter_ : RoiHeightFilter</title><rect class="node-box" x="816" y="1918" width="612" height="92" rx="5"/>
+<text x="828" y="1938" font-size="14" class="instance-name">roi_height_filter_</text>
+<text x="828" y="1960" font-size="16" class="">RoiHeightFilter</text>
+<text x="828" y="1981" font-size="14" class="">accepts() · Finite + ROI + Height / one traversal</text>
+</g>
+<g id="node-obstacle_Centroid" class="node class" data-process="obstacle" data-package="hsky_obstacle_filtering"><title>centroid_voxel_ : CentroidVoxelDownsampler&lt;PointXYZ&gt;</title><rect class="node-box" x="816" y="2040" width="612" height="92" rx="5"/>
+<text x="828" y="2060" font-size="14" class="instance-name">centroid_voxel_</text>
+<text x="828" y="2082" font-size="16" class="">CentroidVoxelDownsampler&lt;PointXYZ&gt;</text>
+<text x="828" y="2103" font-size="14" class="">process() · Voxel II · Centroid · 5 cm / Min 1</text>
+</g>
+<text x="52" y="2221" font-size="16" class="instance-name">Final PUB: sensors/lidar/fused/points_obstacles · XYZ PointCloud2 · base_footprint</text>
+</svg>
+</div></section>
+ <aside aria-label="Selected step and implementation" aria-live="polite">
+  <div id="selection-context" class="context"></div><h2 id="selected-name"></h2><div id="package-name"></div>
+  <section id="step-details">
+   <dl><div class="io-row"><dt>Input</dt><dd id="step-input"></dd></div><div class="io-row"><dt>Operation</dt><dd id="step-operation"></dd></div><div class="io-row"><dt>Output</dt><dd id="step-output"></dd></div></dl>
+   <div class="label">Class / function → source</div><ul id="implementation-list"></ul>
+   <button id="show-class" type="button">Locate in instance diagram</button>
+  </section>
+  <section id="class-details" hidden>
+   <p id="description"></p><div id="topics-section" hidden><div class="label">ROS topics · Namespace omitted</div><ul id="topics"></ul></div>
+   <div class="label">Key methods · ＋ Public / − Private</div><ul id="methods"></ul><div class="label">Members / lifetime</div><ul id="fields"></ul>
+   <div class="label">Direct relationships in this view</div><ul id="relations"></ul>
+  </section>
+  <div class="label">Source</div><code id="source-path"></code><button id="copy-source" type="button">Copy path</button><a id="source-link" target="_blank" rel="noopener">Open source</a><div id="notice"></div>
+ </aside>
+</main>
+<footer id="view-note" class="footer"></footer>
+<script id="map-data" type="application/json">{"nodes": {"shared_Yaml": {"process": "shared", "class_id": "EnvelopeYaml", "instance": "shared definition", "name": "robot_envelope.yaml", "package": "hsky_robot_envelope", "path": "../../hsky_robot_envelope/config/robot_envelope.yaml", "methods": ["bounds", "margins.self_filter / planning"], "fields": ["Single source of robot Bounds / Margin settings"], "kind": "config", "role": "Startup configuration / Launch", "description": "The single source of static robot Bounds and Margin settings. It supplies the values for the Hokuyo static Box, the post-Fusion Envelope check, and the Navigation Footprint. Ouster uses selected URDF Arm/Gripper Collision geometry and does not read or append this vehicle Envelope.", "display_lines": ["robot_envelope.yaml"]}, "shared_Envelope": {"process": "shared", "class_id": "RobotEnvelope", "instance": "Python config value", "name": "RobotEnvelope / load_envelope()", "package": "hsky_robot_envelope", "path": "../../hsky_robot_envelope/hsky_robot_envelope/envelope.py", "methods": ["load_envelope()", "RobotEnvelope.bounds_3d('self_filter')", "RobotEnvelope.bounds_3d()"], "fields": ["Python configuration value used during Launch; no shared C++ object"], "kind": "config", "role": "Startup configuration / Launch", "description": "Hokuyo Launch and the shared margin reference marker use the same box. X/Y margins expand the sides and the signed Z offset sets the top. Obstacle Launch requests nominal bounds. Both load the shared YAML at startup. RobotEnvelope is a Python configuration value, not a runtime object shared between C++ processes. Bounds are not distributed through a Topic here. The Ouster Launch branch does not read the Envelope.", "display_lines": ["load_envelope() → RobotEnvelope"]}, "shared_OusterLaunch": {"process": "shared", "class_id": "OusterLaunch", "instance": "sensor=ouster", "name": "self_filter.launch.py", "package": "hsky_self_filtering_ros", "path": "../hsky_self_filtering_ros/launch/self_filter.launch.py", "methods": ["_launch_setup(context)", "resolve_platform_file(...)"], "fields": ["sensor=ouster branch", "inject robot_description", "selected URDF Arm/Gripper + optional Wrist Camera Collision"], "kind": "config", "role": "Startup configuration / Launch", "description": "The Ouster branch of the same Launch file first resolves the active configuration and Description/XArm inputs to existing absolute file paths, then injects robot_description. Absolute paths, ~, package:// URIs, and paths relative to the CWD are supported; missing files raise an error. It retains the selected Arm/Gripper and optional Wrist Camera Collision geometry without reading or appending the shared Envelope. filter_frame uses the Ouster configuration default.", "display_lines": ["self_filter", ".launch.py"]}, "shared_HokuyoLaunch": {"process": "shared", "class_id": "HokuyoLaunch", "instance": "sensor=hokuyo", "name": "self_filter.launch.py", "package": "hsky_self_filtering_ros", "path": "../hsky_self_filtering_ros/launch/self_filter.launch.py", "methods": ["_launch_setup(context)", "resolve_platform_file(...)"], "fields": ["sensor=hokuyo branch", "inject filter_frame", "inject attached_boxes.vehicle_envelope.*"], "kind": "config", "role": "Startup configuration / Launch", "description": "The Hokuyo branch of the same Launch file checks the active Filter/Envelope files and resolves them to absolute paths. An empty Envelope input selects the shared default file. It reads the shared Envelope and injects filter_frame and attached_boxes.vehicle_envelope.*. The Hokuyo box uses padded X/Y bounds and a top face at bounds.zmax + margins.self_filter.z. The RViz CUBE uses the same collision body. Files for disabled Sensor branches are not checked.", "display_lines": ["self_filter", ".launch.py"]}, "shared_ObstacleLaunch": {"process": "shared", "class_id": "ObstacleLaunch", "instance": "startup caller", "name": "pointcloud_obstacle_filter.launch.py", "package": "hsky_obstacle_filtering", "path": "../hsky_obstacle_filtering/launch/pointcloud_obstacle_filter.launch.py", "methods": ["_launch_setup(context)", "resolve_platform_file(...)"], "fields": ["inject filter_frame", "inject envelope.min / max"], "kind": "config", "role": "Startup configuration / Launch", "description": "Checks config_file and the shared Envelope file only when the Obstacle branch is enabled. Absolute paths, ~, package:// URIs, and paths relative to the CWD resolve to existing absolute files. config_file must not be empty; an empty Envelope input selects the shared default file. It injects filter_frame and nominal envelope.min/max. The composition can supply obstacle_cloud_topic to match the Navigation consumer. The C++ Pipeline retains the Bounds arrays without calling Python per frame or applying Margin again.", "display_lines": ["pointcloud_obstacle_filter", ".launch.py"]}, "ouster_Host": {"name": "SelfFilterNodeHost", "role": "ROS Node / lifecycle", "methods": ["initialize()", "transformProvider()", "reportPublished() / reportDropped()"], "fields": ["config_manager_ : owns", "frontend_ : owns one concrete implementation", "transform_provider_ / tf_buffer_ / tf_listener_ : owns", "health_tracker_ / diagnostic_updater_ : owns"], "path": "../hsky_self_filtering_ros/src/node/self_filter_node_host.cpp", "description": "The ROS Node for this Ouster instance. It owns its ConfigManager, TF Buffer/Listener, Ros2TransformProvider, HealthTracker/Diagnostics, and concrete Frontend for their full lifetime. Initialization calls buildCollisionBodies() once and transfers the Bodies to the Adapter / Core through Frontend.start(). The Host does not retain the Model.", "package": "hsky_self_filtering_ros", "process": "ouster", "class_id": "Host", "instance": "node", "display_lines": ["SelfFilterNodeHost", "initialize() · once"]}, "ouster_Config": {"name": "ConfigManager", "role": "ROS / startup parameters", "methods": ["loadParameters()"], "fields": ["startup parameter guard : owns"], "path": "../hsky_self_filtering_ros/src/common/config/config_manager.cpp", "description": "The independent parameter manager for Ouster. It validates and normalizes parameters at startup, writes the effective values back to ROS, and retains the parameter Callback for the lifetime of the Host. Changes to loaded settings are rejected; assigning the same value is allowed. use_sim_time and other components retain their own parameter policies. Core receives validated configuration.", "package": "hsky_self_filtering_ros", "process": "ouster", "class_id": "Config", "instance": "config_manager_", "display_lines": ["ConfigManager", "loadParameters() · startup"]}, "ouster_PCFront": {"name": "PointCloudFrontend", "role": "ROS Subscription / Publisher", "methods": ["start()", "cloudCallback(PointCloud2)"], "fields": ["implements FilterFrontend", "host_ : borrows this process Host", "frame_adapter_ / timestamp_guard_ : owns", "Subscriptions / Publishers : owns"], "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frontend.cpp", "description": "The callback checks timestamps, calls the PointCloud Adapter, suppresses unsafe output, then publishes Self-Filtered / Downsampled clouds and reports diagnostics. This object borrows only the Host belonging to Ouster. It is held through the FilterFrontend interface; the interface is not a separate instance.", "topics": ["PUB sensors/lidar/ouster/points_self_filtered · Self-Filtered Cloud · before Voxel", "PUB sensors/lidar/ouster/points_downsampled · Voxel I on/off → Fusion / MOLA / OctoMap"], "package": "hsky_self_filtering_ros", "process": "ouster", "class_id": "PCFront", "instance": "frontend_", "display_lines": ["PointCloudFrontend", "cloudCallback()"]}, "ouster_ROSTF": {"name": "Ros2TransformProvider", "role": "ROS / TF interface implementation", "methods": ["lookupTransform()"], "fields": ["buffer_ : borrowed Host TF Buffer"], "path": "../hsky_self_filtering_ros/src/common/tf/ros2_transform_provider.hpp", "description": "The independent TF Provider for Ouster, borrowing the TF Buffer from the same Host. Pipeline and MaskFilter borrow this concrete object through the TransformProvider interface. They do not use TF resources belonging to the other Sensor or to Fusion.", "package": "hsky_self_filtering_ros", "process": "ouster", "class_id": "ROSTF", "instance": "transform_provider_", "display_lines": ["Ros2TransformProvider", "implements TransformProvider"]}, "ouster_PCAdapter": {"name": "TypedPointCloudFrameAdapter<PointT>", "role": "Decode / original record reconstruction", "methods": ["processMessage()"], "fields": ["frame_pipeline_ : owns", "first_point_voxel_ : owns", "downsampling_enabled_ : startup flag", "implements PointCloudFrameAdapter"], "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frame_adapter.cpp", "description": "First calls SelfFilterFramePipeline to obtain one keep_mask, then copies complete original records to produce the Self-Filtered Cloud before Voxel. With downsampling.enabled=true, FirstPointVoxelDownsampler selects representative points using that same keep_mask, original source XYZ, and a double-precision TF. With false, selection is bypassed: points_downsampled has the same content, order, fields, and header as the Self-Filtered Cloud. Both topics remain available and SelfFilter always runs. Voxel I is separate from SelfFilterFramePipeline. The simulation preset uses pcl::PointXYZ. It is held through the PointCloudFrameAdapter interface. This Adapter directly owns both the Voxel Selector and the Frame Pipeline.", "package": "hsky_self_filtering_ros", "process": "ouster", "class_id": "PCAdapter", "instance": "frame_adapter_", "display_lines": ["TypedPointCloudFrameAdapter", "<PointT> · processMessage()"]}, "ouster_SelfPipeline": {"name": "SelfFilterFramePipeline<PointT>", "role": "Core / per-frame robot mask", "methods": ["processFrame()"], "fields": ["mask_filter_ : owns", "transform_provider_ : borrowed"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/pipeline/self_filter_frame_pipeline.h", "description": "The Pipeline for this Ouster instance. It receives validated configuration and takes ownership of the Bodies. It borrows the TF Provider from the same instance, performs Frame / TF conversion, and calls MaskFilter. It is a Core object within the process, not an additional ROS Node.", "package": "hsky_self_filtering_core", "process": "ouster", "class_id": "SelfPipeline", "instance": "frame_pipeline_", "display_lines": ["SelfFilterFramePipeline<PointT>", "processFrame()"]}, "ouster_ModelBuild": {"process": "ouster", "class_id": "ModelBuild", "instance": "startup free function", "name": "buildCollisionBodies()", "package": "hsky_self_filtering_core", "path": "../hsky_self_filtering_core/src/model/collision_body.cpp", "methods": ["buildCollisionBodies(ModelSource)", "parseUrdfModel(robot_description)", "resolveUrdfLinkExpansions(urdf_model, source)", "buildCollisionBodiesFromUrdfModel(...)", "createShapeFromUrdfGeometry() → createShapeFromUrdfPrimitive() / createShapeFromUrdfMesh()", "[Mesh] loadMeshTriangleSoup() → createMeshFromVertices() → Mesh::applyMeshScale()", "createExpandedBodyFromShape() → createBodyFromShape() → applyExpansion()", "[ownership transfer] CheckGroup(CollisionBodies)"], "fields": [], "kind": "functions", "role": "Free functions", "description": "Built once at startup. 1. parseUrdfModel() parses robot_description. 2. resolveUrdfLinkExpansions() selects Arm/Gripper and existing optional Wrist Camera Collision geometry using include_links, optional_include_links, and exclude_links, and resolves the default and per-Link Scale and Padding. 3. buildCollisionBodiesFromUrdfModel() visits each Collision. A Primitive directly produces a Shape. For a Mesh, loadMeshTriangleSoup() reads triangle vertices from the resource, createMeshFromVertices() creates the Mesh Shape, and URDF Mesh Scale is applied. 4. createExpandedBodyFromShape() creates a Body and applies that Link's Scale/Padding. 5. It records CollisionBody{parent_frame=Link Name, pose_in_parent=Collision Origin, body}. 6. CollisionBodies are transferred through the Frontend / Adapter to CheckGroup, which owns them. The SIM PointCloudFrontend also builds a VisualRayModel from the selected URDF visuals. Per frame, CheckGroup.updateFromTransforms() updates existing Body Poses and query Bounds from TF; it does not parse the URDF or read the Mesh again. These are startup free-function calls, not a separate Model Manager object.", "display_lines": ["buildCollisionBodies()", "URDF Arm / Gripper"]}, "ouster_Mask": {"name": "MaskFilter<PointT>", "role": "Core / Robot Mask Policy", "methods": ["processFilter()", "applyMaskPolicy()", "classifyVisualReturns() → VisualRayModel::firstHit()"], "fields": ["check_group_ : owns", "mask_calculator_ : owns"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/mask_filter.h", "description": "The MaskFilter for this Ouster instance. It owns CheckGroup and Calculator and borrows this instance's TF Provider. It updates Body TF, classifies Geometry states, and applies the Mask Policy in that order, returning a single keep_mask aligned with the input. In SIM, classifyVisualReturns() checks points outside the collision bodies against the first visible URDF surface at the sampled ray and cloud timestamp.", "package": "hsky_self_filtering_core", "process": "ouster", "class_id": "Mask", "instance": "mask_filter_", "display_lines": ["MaskFilter<PointT>", "processFilter()"]}, "ouster_RepVoxel": {"name": "FirstPointVoxelDownsampler", "role": "Core / Voxel I", "methods": ["selectMask(source, TF, keep_mask)"], "fields": [], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/first_point_voxel_downsampler.h", "description": "Owned directly by the Ouster Adapter alongside frame_pipeline_. The object always exists; downsampling.enabled controls whether selectMask() is called. The default is true: it uses original source XYZ, double-precision source_to_filter, and the Core keep_mask with 5 cm / Min 2, retaining the first complete original Record. When false, this algorithm is skipped and the Adapter publishes the same message content as the Self-Filtered Cloud on points_downsampled; SelfFilter remains active. Fusion, MOLA, and OctoMap all read that Topic. This switch does not control Voxel II or ROI.", "package": "hsky_self_filtering_core", "process": "ouster", "class_id": "RepVoxel", "instance": "first_point_voxel_", "display_lines": ["FirstPointVoxelDownsampler", "selectMask() · enabled only"]}, "ouster_Group": {"name": "CheckGroup", "role": "Core / current body state", "methods": ["updateFromTransforms()"], "fields": ["units_ : owns collision geometry"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/check_group.h", "description": "The CheckGroup for this Ouster instance. It owns units_ and the Body of each CheckUnit, updating Body Poses and the Bounds used to accelerate queries each frame. Its Geometry and TF state are independent of the other Sensor.", "package": "hsky_self_filtering_core", "process": "ouster", "class_id": "Group", "instance": "check_group_", "display_lines": ["CheckGroup", "updateFromTransforms()"]}, "ouster_Calculator": {"name": "FilterMaskCalculator<PointT>", "role": "Core / point-to-robot geometry queries", "methods": ["computeMask()"], "fields": ["check_group_ : borrowed reference"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/filter_mask_calculator.h", "description": "The Calculator for this Ouster instance. It borrows only the CheckGroup owned by the same MaskFilter, without copying the Model, and performs Containment / Intersection queries.", "package": "hsky_self_filtering_core", "process": "ouster", "class_id": "Calculator", "instance": "mask_calculator_", "display_lines": ["FilterMaskCalculator<PointT>", "computeMask()"]}, "ouster_Bodies": {"process": "ouster", "class_id": "Bodies", "instance": "units_[i].body", "name": "Body collision geometry", "package": "hsky_self_filtering_core", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/geometry/body.h", "methods": ["containsPoint()", "intersectsRay()", "setPose()"], "fields": ["CheckGroup.units_ → CheckUnit.body : unique_ptr<Body>", "Body copies Shape dimensions at model construction", "selected URDF Arm/Gripper + optional Wrist Camera Collision", "Per-link URDF Padding retained"], "role": "Object instance", "description": "CheckGroup owns each Body through its CheckUnit for the full runtime. Model construction reads or copies dimensions from a Shape; each Body then owns its query data and Pose. There is no additional retained Shape instance. Ouster Bodies come from the preset-selected URDF Arm/Gripper and optional Wrist Camera Collision geometry, retaining per-Link Padding. They do not include a static vehicle Envelope.", "display_lines": ["Body · collision geometry / copied Shape dimensions"]}, "hokuyo_Host": {"name": "SelfFilterNodeHost", "role": "ROS Node / lifecycle", "methods": ["initialize()", "transformProvider()", "reportPublished() / reportDropped()"], "fields": ["config_manager_ : owns", "frontend_ : owns one concrete implementation", "transform_provider_ / tf_buffer_ / tf_listener_ : owns", "health_tracker_ / diagnostic_updater_ : owns"], "path": "../hsky_self_filtering_ros/src/node/self_filter_node_host.cpp", "description": "The ROS Node for this Hokuyo instance. It owns its ConfigManager, TF Buffer/Listener, Ros2TransformProvider, HealthTracker/Diagnostics, and concrete Frontend for their full lifetime. Initialization calls buildCollisionBodies() once and transfers the Bodies to the Adapter / Core through Frontend.start(). The Host does not retain the Model.", "package": "hsky_self_filtering_ros", "process": "hokuyo", "class_id": "Host", "instance": "node", "display_lines": ["SelfFilterNodeHost", "initialize() · once"]}, "hokuyo_Config": {"name": "ConfigManager", "role": "ROS / startup parameters", "methods": ["loadParameters()"], "fields": ["startup parameter guard : owns"], "path": "../hsky_self_filtering_ros/src/common/config/config_manager.cpp", "description": "The independent parameter manager for Hokuyo. It validates and normalizes parameters at startup, writes the effective values back to ROS, and retains the parameter Callback for the lifetime of the Host. Changes to loaded settings are rejected; assigning the same value is allowed. use_sim_time and other components retain their own parameter policies. Core receives validated configuration.", "package": "hsky_self_filtering_ros", "process": "hokuyo", "class_id": "Config", "instance": "config_manager_", "display_lines": ["ConfigManager", "loadParameters() · startup"]}, "hokuyo_LSFront": {"name": "LaserScanFrontend", "role": "ROS Subscription / Publisher", "methods": ["start()", "scanCallback(LaserScan)"], "fields": ["implements FilterFrontend", "host_ : borrows this process Host", "frame_adapter_ / timestamp_guard_ : owns", "Subscriptions / Publishers : owns"], "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frontend.cpp", "description": "The callback checks timestamps, calls the LaserScan Adapter, suppresses unsafe output, then publishes the filtered scan / projected cloud. This object borrows only the Host belonging to Hokuyo. It is held through the FilterFrontend interface; the interface is not a separate instance.", "topics": ["PUB sensors/lidar/hokuyo/scan_self_filtered · LaserScan", "PUB sensors/lidar/hokuyo/points_self_filtered · PointCloud2 → Fusion"], "package": "hsky_self_filtering_ros", "process": "hokuyo", "class_id": "LSFront", "instance": "frontend_", "display_lines": ["LaserScanFrontend", "scanCallback()"]}, "hokuyo_ROSTF": {"name": "Ros2TransformProvider", "role": "ROS / TF interface implementation", "methods": ["lookupTransform()"], "fields": ["buffer_ : borrowed Host TF Buffer"], "path": "../hsky_self_filtering_ros/src/common/tf/ros2_transform_provider.hpp", "description": "The independent TF Provider for Hokuyo, borrowing the TF Buffer from the same Host. Pipeline and MaskFilter borrow this concrete object through the TransformProvider interface. They do not use TF resources belonging to the other Sensor or to Fusion.", "package": "hsky_self_filtering_ros", "process": "hokuyo", "class_id": "ROSTF", "instance": "transform_provider_", "display_lines": ["Ros2TransformProvider", "implements TransformProvider"]}, "hokuyo_LSAdapter": {"name": "LaserScanFrameAdapterImpl", "role": "Projection / beam index reconstruction", "methods": ["processMessage()", "projectInScanFrame() / keepBeams()", "projectMotionCompensated() [optional]"], "fields": ["frame_pipeline_ : owns", "laser_projection_ : owns", "implements LaserScanFrameAdapter", "tf_buffer_ : borrows this Host Buffer"], "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.cpp", "description": "Projects points for mask calculation, calls SelfFilterFramePipeline, then reconstructs scan beams using the single keep_mask. If TF or model state is unavailable, the adapter returns diagnostics without building raw output messages. Optional Motion Compensation does not change the published scan indices. It is held through the LaserScanFrameAdapter interface and directly borrows this Host's TF Buffer for optional Motion Compensation.", "package": "hsky_self_filtering_ros", "process": "hokuyo", "class_id": "LSAdapter", "instance": "frame_adapter_", "display_lines": ["LaserScanFrameAdapterImpl", "processMessage()"]}, "hokuyo_Projection": {"process": "hokuyo", "class_id": "Projection", "instance": "laser_projection_", "name": "LaserGeometryProjection", "package": "hsky_self_filtering_ros", "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.cpp", "methods": ["projectLaser()", "transformLaserScanToPointCloud()"], "fields": ["implements LaserScanProjection", "projector_ : owns laser_geometry::LaserProjection"], "role": "Object instance", "description": "Owned independently by the Hokuyo Adapter. projector_ is a laser_geometry::LaserProjection. By default it projects the Raw Scan to calculate the Robot Mask, and the Cloud output reuses the Pipeline filtered_cloud. transformLaserScanToPointCloud() is applied to the Filtered Scan only when optional MC is enabled.", "display_lines": ["LaserGeometryProjection", "implements LaserScanProjection"]}, "hokuyo_SelfPipeline": {"name": "SelfFilterFramePipeline<pcl::PointXYZ>", "role": "Core / per-frame robot mask", "methods": ["processFrame()"], "fields": ["mask_filter_ : owns", "transform_provider_ : borrowed"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/pipeline/self_filter_frame_pipeline.h", "description": "The Pipeline for this Hokuyo instance. It receives validated configuration and takes ownership of the Bodies. It borrows the TF Provider from the same instance, performs Frame / TF conversion, and calls MaskFilter. It is a Core object within the process, not an additional ROS Node.", "package": "hsky_self_filtering_core", "process": "hokuyo", "class_id": "SelfPipeline", "instance": "frame_pipeline_", "display_lines": ["SelfFilterFramePipeline", "PointXYZ · processFrame()"]}, "hokuyo_ModelBuild": {"process": "hokuyo", "class_id": "ModelBuild", "instance": "startup free function", "name": "buildCollisionBodies()", "package": "hsky_self_filtering_core", "path": "../hsky_self_filtering_core/src/model/collision_body.cpp", "methods": ["buildCollisionBodies(ModelSource)", "buildCollisionBodiesFromFrameAttachedBoxes(boxes)", "BoxShape(size_x, size_y, size_z)", "createBodyFromShape(box_shape)", "[ownership transfer] CheckGroup(CollisionBodies)"], "fields": [], "kind": "functions", "role": "Free functions", "description": "Built once at startup from FrameAttachedBox Min/Max values that Launch computes from the shared robot_envelope.yaml. They include the shared Hokuyo sensor padding. no URDF is parsed and no Mesh is loaded. buildCollisionBodiesFromFrameAttachedBoxes() computes Size=Max−Min and Center=(Min+Max)/2 for each Box, creates a BoxShape, and calls createBodyFromShape() to create an exact OrientedBoxBody. It does not apply URDF Expansion or add Padding again. It then creates CollisionBody{parent_frame=Box Frame, pose_in_parent=Center, body} and transfers ownership through the Frontend / Adapter to CheckGroup. Per-frame TF updates only the existing Body Poses and query Bounds; it does not read the YAML or create Boxes again. These are startup free functions, not a separate Model Manager object.", "display_lines": ["buildCollisionBodies()", "Envelope Box · default"]}, "hokuyo_Mask": {"name": "MaskFilter<pcl::PointXYZ>", "role": "Core / Robot Mask Policy", "methods": ["processFilter()", "applyMaskPolicy()"], "fields": ["check_group_ : owns", "mask_calculator_ : owns"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/mask_filter.h", "description": "The MaskFilter for this Hokuyo instance. It owns CheckGroup and Calculator and borrows this instance's TF Provider. It updates Body TF, classifies Geometry states, and applies the Mask Policy in that order, returning a single keep_mask aligned with the input.", "package": "hsky_self_filtering_core", "process": "hokuyo", "class_id": "Mask", "instance": "mask_filter_", "display_lines": ["MaskFilter<PointXYZ>", "processFilter()"]}, "hokuyo_Group": {"name": "CheckGroup", "role": "Core / current body state", "methods": ["updateFromTransforms()"], "fields": ["units_ : owns collision geometry"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/check_group.h", "description": "The CheckGroup for this Hokuyo instance. It owns units_ and the Body of each CheckUnit, updating Body Poses and the Bounds used to accelerate queries each frame. Its Geometry and TF state are independent of the other Sensor.", "package": "hsky_self_filtering_core", "process": "hokuyo", "class_id": "Group", "instance": "check_group_", "display_lines": ["CheckGroup", "updateFromTransforms()"]}, "hokuyo_Calculator": {"name": "FilterMaskCalculator<pcl::PointXYZ>", "role": "Core / point-to-robot geometry queries", "methods": ["computeMask()"], "fields": ["check_group_ : borrowed reference"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/filter_mask_calculator.h", "description": "The Calculator for this Hokuyo instance. It borrows only the CheckGroup owned by the same MaskFilter, without copying the Model, and performs Containment / Intersection queries.", "package": "hsky_self_filtering_core", "process": "hokuyo", "class_id": "Calculator", "instance": "mask_calculator_", "display_lines": ["FilterMaskCalculator", "PointXYZ · computeMask()"]}, "hokuyo_Bodies": {"process": "hokuyo", "class_id": "Bodies", "instance": "units_[i].body", "name": "Body collision geometry", "package": "hsky_self_filtering_core", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/geometry/body.h", "methods": ["containsPoint()", "intersectsRay()", "setPose()"], "fields": ["CheckGroup.units_ → CheckUnit.body : unique_ptr<Body>", "Body copies Shape dimensions at model construction", "FrameAttachedBox : exact shared Envelope bounds", "No second static robot dimension source"], "role": "Object instance", "description": "CheckGroup owns each Body through its CheckUnit for the full runtime. Model construction reads or copies dimensions from a Shape; each Body then owns its query data and Pose. There is no additional retained Shape instance. The default Hokuyo FrameAttachedBox values come from the shared Envelope at startup. The Hokuyo box uses padded X/Y bounds and a top face at bounds.zmax + margins.self_filter.z. The RViz CUBE uses the same collision body. A generic Body is not a second Robot Envelope configuration.", "display_lines": ["Body · collision geometry / copied Shape dimensions"]}, "fusion_Fusion": {"name": "PointCloudFusionNode", "role": "hsky_lidar_fusion · independent ROS Node", "methods": ["PointCloudFusionNode()", "freezeStartupParameters()", "fusionCallback()", "transformBetweenTimes()", "watchdogCallback()"], "private_methods": ["fusionCallback()", "transformBetweenTimes()", "watchdogCallback()", "freezeStartupParameters()"], "fields": ["ouster_sub_ / hokuyo_sub_ : message_filters Subscribers", "synchronizer_ : owns ApproximateTime Synchronizer", "tf_buffer_ / tf_listener_ : owns independent TF resources", "fused_cloud_pub_ : PointCloud2 Publisher", "watchdog_timer_ : optional successful-output watchdog", "parameter_guard_ : owns startup Callback"], "path": "../hsky_lidar_fusion/src/lidar_fusion_node.cpp", "description": "ApproximateTime pairs the two Self-Filtered PointCloud2 inputs. Checks frame / timestamp, uses the newer input timestamp as the output time, and aligns both clouds through odom into base_footprint. Extracts finite XYZ, concatenates Ouster → Hokuyo, and publishes. Uses its own TF buffer / listener; applies no Envelope, ROI, Height, or Voxel. At startup, freezeStartupParameters() writes the normalized frames back to ROS, snapshots this Node's configuration, and retains parameter_guard_. Changes are rejected; same-value assignments are allowed. use_sim_time and TF component parameters retain their own update policies. This method does not run each frame or depend on the sensor ConfigManager. Watchdog is a method of this Node, not a separate Class.", "topics": ["SUB sensors/lidar/ouster/points_downsampled", "SUB sensors/lidar/hokuyo/points_self_filtered", "PUB sensors/lidar/fused/points_merged · XYZ PointCloud2"], "package": "hsky_lidar_fusion", "process": "fusion", "class_id": "Fusion", "instance": "node", "display_lines": ["PointCloudFusionNode", "fusionCallback() → transformFiniteCloud()", "owns Subscribers / Synchronizer / TF / Publisher", "watchdogCallback() · independent Timer"]}, "fusion_FusionFunctions": {"name": "fusion_core.hpp · Free Functions", "role": "hsky_lidar_fusion · free functions", "kind": "functions", "methods": ["transformFiniteCloud()", "concatenateClouds()"], "fields": [], "path": "../hsky_lidar_fusion/include/hsky_lidar_fusion/fusion_core.hpp", "description": "These are two free functions, not a FusionCore class. transformFiniteCloud() uses readPointCloud2Xyz() to decode FLOAT32 XYZ in either byte order, removes non-finite values, and applies TF. concatenateClouds() concatenates Ouster → Hokuyo, encodes PointCloud2, and sets the output frame and timestamp.", "package": "hsky_lidar_fusion", "process": "fusion", "class_id": "FusionFunctions", "instance": "free functions", "display_lines": ["fusion_core.hpp · Free Functions", "transformFiniteCloud() → readPointCloud2Xyz()", "concatenateClouds()"]}, "obstacle_ObstacleNode": {"name": "PointCloudObstacleFilterNode", "role": "Independent ROS Node / no Host-Frontend", "methods": ["PointCloudObstacleFilterNode()", "cloudCallback(PointCloud2)"], "fields": ["pipeline_ : owns", "parameter_guard_ : owns startup Callback"], "path": "../hsky_obstacle_filtering/src/pointcloud_obstacle_filter_node.cpp", "description": "The independent hsky_obstacle_filtering package. After reading configuration and constructing ObstacleFilterPipeline, the constructor snapshots this Node's loaded parameters and retains parameter_guard_ for its lifetime. There is no extra ConfigManager or freeze method. Changes are rejected; same-value assignments are allowed. use_sim_time and other components retain their own policies. Each cloudCallback() checks frame, then calls the shared readPointCloud2Xyz() wire decoder, calls the Pipeline, encodes, and publishes. Input is already in the filter frame; no dynamic URDF model is built.", "topics": ["SUB sensors/lidar/fused/points_merged", "PUB sensors/lidar/fused/points_obstacles · XYZ PointCloud2"], "package": "hsky_obstacle_filtering", "process": "obstacle", "class_id": "ObstacleNode", "instance": "node", "display_lines": ["PointCloudObstacleFilterNode", "check names → decode XYZ", "PUB points_obstacles"]}, "obstacle_ObstaclePipeline": {"name": "ObstacleFilterPipeline", "role": "Algorithm library / obstacle cloud pipeline", "methods": ["process(mergedCloud)"], "fields": ["robot_envelope_min/max : values", "roi_height_filter_ : owns", "centroid_voxel_ : owns"], "path": "../hsky_obstacle_filtering/src/obstacle_filter_pipeline.cpp", "description": "The independent hsky_obstacle_filtering package. One entry point executes Envelope → ROI → Height → Centroid Voxel and returns the final XYZ cloud. The Envelope check uses the Pipeline's own nominal min/max arrays with inclusive bounds; there is no separate Envelope Filter object.", "package": "hsky_obstacle_filtering", "process": "obstacle", "class_id": "ObstaclePipeline", "instance": "pipeline_", "display_lines": ["ObstacleFilterPipeline", "process()", "Envelope → ROI / Height → Voxel II"]}, "obstacle_ROI": {"name": "RoiHeightFilter", "role": "Algorithm library / spatial selection", "methods": ["accepts(point)"], "fields": [], "path": "../hsky_obstacle_filtering/include/hsky_obstacle_filtering/algorithms/roi_height_filter.h", "description": "The independent hsky_obstacle_filtering package. Checks finite values, ROI, and height in one traversal; it does not read a robot model.", "package": "hsky_obstacle_filtering", "process": "obstacle", "class_id": "ROI", "instance": "roi_height_filter_", "display_lines": ["RoiHeightFilter", "accepts() · Finite + ROI + Height / one traversal"]}, "obstacle_Centroid": {"name": "CentroidVoxelDownsampler<PointXYZ>", "role": "Algorithm Library / Voxel II", "methods": ["process(cloud)"], "fields": [], "path": "../hsky_obstacle_filtering/include/hsky_obstacle_filtering/algorithms/centroid_voxel_downsampler.h", "description": "The independent hsky_obstacle_filtering package. Uses 5 cm cells / Min 1 and calculates the XYZ centroid; it does not query a robot model.", "package": "hsky_obstacle_filtering", "process": "obstacle", "class_id": "Centroid", "instance": "centroid_voxel_", "display_lines": ["CentroidVoxelDownsampler<PointXYZ>", "process() · Voxel II · Centroid · 5 cm / Min 1"]}}, "edges": [["shared_Yaml", "shared_Envelope", "startup", "read the single Bounds / Margin definition"], ["shared_Envelope", "shared_HokuyoLaunch", "startup", "load_envelope() / bounds_3d('self_filter')"], ["shared_Envelope", "shared_ObstacleLaunch", "startup", "load_envelope() / bounds_3d()"], ["ouster_Host", "ouster_Config", "owns", "config_manager_; initialize() → loadParameters()"], ["ouster_Host", "ouster_PCFront", "owns", "frontend_; initialize() → start() once"], ["ouster_PCFront", "ouster_Host", "borrows", "host_; reportPublished() / reportDropped()"], ["ouster_Host", "ouster_ROSTF", "owns", "transform_provider_; tf_buffer_ / tf_listener_ remain Host members"], ["ouster_PCFront", "ouster_PCAdapter", "owns", "frame_adapter_; Callback → processMessage()"], ["ouster_PCAdapter", "ouster_SelfPipeline", "owns", "frame_pipeline_; processMessage() → processFrame()"], ["ouster_SelfPipeline", "ouster_Mask", "owns", "mask_filter_; processFrame() → processFilter()"], ["ouster_Mask", "ouster_Group", "owns", "check_group_; processFilter() → updateFromTransforms()"], ["ouster_Mask", "ouster_Calculator", "owns", "mask_calculator_; processFilter() → computeMask()"], ["ouster_Calculator", "ouster_Group", "borrows", "same check_group_ : read-only queries"], ["ouster_Group", "ouster_Bodies", "owns", "units_[i].body; unique collision geometry"], ["ouster_SelfPipeline", "ouster_ROSTF", "borrows", "transform_provider_; lookupTransform()"], ["ouster_Mask", "ouster_ROSTF", "borrows", "tf_provider_; same instance TransformProvider reference"], ["ouster_Host", "ouster_ModelBuild", "calls", "initialize() → buildCollisionBodies(parameters.model_source); once"], ["ouster_ModelBuild", "ouster_Bodies", "calls", "construct → move through Frontend / Adapter → CheckGroup; startup"], ["ouster_PCAdapter", "ouster_RepVoxel", "owns", "first_point_voxel_; enabled=true gates selectMask() using the same Core keep_mask"], ["hokuyo_Host", "hokuyo_Config", "owns", "config_manager_; initialize() → loadParameters()"], ["hokuyo_Host", "hokuyo_LSFront", "owns", "frontend_; initialize() → start() once"], ["hokuyo_LSFront", "hokuyo_Host", "borrows", "host_; reportPublished() / reportDropped()"], ["hokuyo_Host", "hokuyo_ROSTF", "owns", "transform_provider_; tf_buffer_ / tf_listener_ remain Host members"], ["hokuyo_LSFront", "hokuyo_LSAdapter", "owns", "frame_adapter_; Callback → processMessage()"], ["hokuyo_LSAdapter", "hokuyo_SelfPipeline", "owns", "frame_pipeline_; processMessage() → processFrame()"], ["hokuyo_SelfPipeline", "hokuyo_Mask", "owns", "mask_filter_; processFrame() → processFilter()"], ["hokuyo_Mask", "hokuyo_Group", "owns", "check_group_; processFilter() → updateFromTransforms()"], ["hokuyo_Mask", "hokuyo_Calculator", "owns", "mask_calculator_; processFilter() → computeMask()"], ["hokuyo_Calculator", "hokuyo_Group", "borrows", "same check_group_ : read-only queries"], ["hokuyo_Group", "hokuyo_Bodies", "owns", "units_[i].body; unique collision geometry"], ["hokuyo_SelfPipeline", "hokuyo_ROSTF", "borrows", "transform_provider_; lookupTransform()"], ["hokuyo_Mask", "hokuyo_ROSTF", "borrows", "tf_provider_; same instance TransformProvider reference"], ["hokuyo_Host", "hokuyo_ModelBuild", "calls", "initialize() → buildCollisionBodies(parameters.model_source); once"], ["hokuyo_ModelBuild", "hokuyo_Bodies", "calls", "construct → move through Frontend / Adapter → CheckGroup; startup"], ["hokuyo_LSAdapter", "hokuyo_Projection", "owns", "laser_projection_; projectLaser() / optional transformLaserScanToPointCloud()"], ["shared_OusterLaunch", "ouster_Config", "startup", "URDF robot_description; selected Arm/Gripper; filter_frame uses configured default"], ["shared_HokuyoLaunch", "hokuyo_Config", "startup", "attached_boxes.vehicle_envelope.* + filter_frame"], ["fusion_Fusion", "fusion_FusionFunctions", "calls_runtime", "fusionCallback() → transformFiniteCloud() → readPointCloud2Xyz(); then concatenateClouds()"], ["obstacle_ObstacleNode", "obstacle_ObstaclePipeline", "owns", "pipeline_; cloudCallback() → process()"], ["obstacle_ObstaclePipeline", "obstacle_ROI", "owns", "roi_height_filter_; process() → accepts()"], ["obstacle_ObstaclePipeline", "obstacle_Centroid", "owns", "centroid_voxel_; process() → process() after ROI / Height"], ["shared_ObstacleLaunch", "obstacle_ObstacleNode", "startup", "Merged Topic from Fusion; filter_frame + envelope.min / max; startup only"], ["ouster_PCFront", "fusion_Fusion", "topic", "sensors/lidar/ouster/points_downsampled (default)\nPointCloud2; in the composed launch, Fusion follows output_topic from the local Ouster filter preset"], ["hokuyo_LSFront", "fusion_Fusion", "topic", "sensors/lidar/hokuyo/points_self_filtered (default)\nPointCloud2; in the composed launch, Fusion follows output_cloud_topic from the local Hokuyo filter preset"], ["fusion_Fusion", "obstacle_ObstacleNode", "topic", "sensors/lidar/fused/points_merged (default)\nThe composed launch connects the Obstacle Filter to the configured Fusion output. XYZ PointCloud2; base_footprint; timestamp aligned through odom."]], "source_root": "..", "packages": ["hsky_self_filtering_core", "hsky_self_filtering_ros", "hsky_lidar_fusion", "hsky_obstacle_filtering"], "steps": {"ouster_guard": {"process": "ouster", "title": "Timestamp / Layout / Decode", "input": "Raw Ouster PointCloud2", "operation": "The Frontend checks timestamps; the Adapter checks the field layout before PCL decoding. No public filtered output is published while TF / model state is unavailable.", "output": "Source XYZ for Core processing; the original message is retained for record reconstruction.", "implementations": [{"node": "ouster_PCFront", "function": "PointCloudFrontend::cloudCallback()", "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frontend.cpp"}, {"node": "ouster_PCAdapter", "function": "TypedPointCloudFrameAdapter::processMessage()", "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frame_adapter.cpp"}], "node": "ouster_PCFront"}, "ouster_mask": {"process": "ouster", "title": "URDF Arm / Gripper Mask", "input": "Source XYZ, scan-stamped TF and selected URDF arm, gripper and wrist geometry", "operation": "First classify points inside the selected collision bodies. In SIM, compare each remaining near return with the first URDF visual surface along its Gazebo sampling ray. Build one keep_mask for both public outputs.", "output": "One keep_mask aligned point-for-point with original source XYZ; both output branches use the same mask.", "implementations": [{"node": "ouster_SelfPipeline", "function": "SelfFilterFramePipeline::processFrame()", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/pipeline/self_filter_frame_pipeline.h"}, {"node": "ouster_Mask", "function": "MaskFilter::processFilter() / applyMaskPolicy()", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/mask_filter.h"}, {"node": "ouster_Calculator", "function": "FilterMaskCalculator::computeMask()", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/filter_mask_calculator.h"}, {"node": "ouster_Mask", "function": "VisualRayModel::firstHit()", "path": "../hsky_self_filtering_core/src/model/visual_ray_model.cpp"}], "node": "ouster_SelfPipeline"}, "ouster_full": {"process": "ouster", "title": "Self-Filtered Cloud · before Voxel", "input": "Complete original records selected by SelfFilter", "operation": "Message encoding uses the original PointCloud2 and internal keep_mask to copy complete selected records. SelfFilter is complete and Voxel downsampling has not run. Preserves the original frame, timestamp, and every point field.", "output": "sensors/lidar/ouster/points_self_filtered · Self-Filtered PointCloud2 before downsampling.", "implementations": [{"node": "ouster_PCAdapter", "function": "buildPointCloud2FromMask()", "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frame_adapter.cpp"}], "node": "ouster_PCAdapter"}, "ouster_voxel": {"process": "ouster", "title": "Voxel I · optional (default on)", "input": "Original source XYZ + double-precision source_to_filter + the same keep_mask; downsampling.enabled", "operation": "Startup parameter downsampling.enabled defaults to true: 5 cm cells / Min 2, partitioned in the filter frame, selecting the first original record. With false, only Voxel I is bypassed and SelfFilter continues; points_downsampled matches points_self_filtered in content, order, every field, and header. Fusion, MOLA, and OctoMap continue to subscribe to this output.", "output": "The same sensors/lidar/ouster/points_downsampled topic: representative-point cloud when enabled, complete Self-Filtered Cloud when disabled. ROI / Height / Voxel II are unaffected.", "implementations": [{"node": "ouster_RepVoxel", "function": "FirstPointVoxelDownsampler::selectMask()", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/first_point_voxel_downsampler.h"}, {"node": "ouster_PCAdapter", "function": "buildPointCloud2FromMask()", "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frame_adapter.cpp"}], "node": "ouster_RepVoxel"}, "hokuyo_project": {"process": "hokuyo", "title": "Projection for Robot Mask", "input": "Raw Hokuyo LaserScan", "operation": "After timestamp / scan-structure checks, projects points for the robot mask and retains beam indices.", "output": "Projected XYZ + beam index; no public filtered scan has been generated yet.", "implementations": [{"node": "hokuyo_LSAdapter", "function": "LaserScanFrameAdapterImpl::processMessage() / projectInScanFrame()", "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.cpp"}, {"node": "hokuyo_LSFront", "function": "LaserScanFrontend::scanCallback()", "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frontend.cpp"}], "node": "hokuyo_LSAdapter"}, "hokuyo_mask": {"process": "hokuyo", "title": "Robot SelfFilter → keep_mask", "input": "Projected XYZ + TF + padded local Envelope FrameAttachedBox", "operation": "Calls the shared Core mask algorithm to obtain one keep_mask. Each sensor process owns its own Pipeline and mask state. Public output is suppressed until TF / model state is ready.", "output": "keep_mask aligned point-for-point with projected points, plus filtered_cloud in the filter frame.", "implementations": [{"node": "hokuyo_SelfPipeline", "function": "SelfFilterFramePipeline::processFrame()", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/pipeline/self_filter_frame_pipeline.h"}, {"node": "hokuyo_Mask", "function": "MaskFilter::processFilter()", "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/mask_filter.h"}], "node": "hokuyo_SelfPipeline"}, "hokuyo_scan": {"process": "hokuyo", "title": "Beam Reconstruction → LaserScan", "input": "Original LaserScan + beam index + keep_mask", "operation": "Restores original beam order and scan length. Rejected beams become +inf; angle indices are unchanged.", "output": "sensors/lidar/hokuyo/scan_self_filtered.", "implementations": [{"node": "hokuyo_LSAdapter", "function": "filterBeamIndices() / keepBeams()", "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.cpp"}], "node": "hokuyo_LSAdapter"}, "hokuyo_cloud": {"process": "hokuyo", "title": "Filtered PointCloud Output", "input": "frame_result.filtered_cloud (default path)", "operation": "By default, directly encodes the Core filtered cloud without projecting the filtered scan again. A separate reprojection path is used only when Motion Compensation is enabled. No ROI / Height / Voxel runs here.", "output": "sensors/lidar/hokuyo/points_self_filtered → Fusion; uses the filter frame and scan timestamp.", "implementations": [{"node": "hokuyo_LSAdapter", "function": "LaserScanFrameAdapterImpl::processMessage() / toNavigationMessage()", "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.cpp"}], "node": "hokuyo_LSAdapter"}, "hokuyo_motion": {"process": "hokuyo", "title": "Optional Motion Compensation", "input": "Filtered LaserScan", "operation": "Disabled by default. When enabled, projectMotionCompensated(filtered_scan) replaces the default cloud path. Published LaserScan beam indices remain unchanged.", "output": "Motion-compensated cloud for PointCloud output.", "implementations": [{"node": "hokuyo_LSAdapter", "function": "LaserScanFrameAdapterImpl::projectMotionCompensated()", "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.cpp"}], "node": "hokuyo_LSAdapter"}, "fusion_sync": {"process": "fusion", "title": "ApproximateTime + Timestamp Checks", "input": "Ouster points_downsampled + Hokuyo points_self_filtered", "operation": "message_filters pairs the two messages, then frame, future skew, and age are checked. The newer input stamp becomes the output time. Invalid pairs are discarded.", "output": "A PointCloud2 pair ready for TF time alignment.", "implementations": [{"node": "fusion_Fusion", "function": "PointCloudFusionNode::fusionCallback()", "path": "../hsky_lidar_fusion/src/lidar_fusion_node.cpp"}], "node": "fusion_Fusion"}, "fusion_tf": {"process": "fusion", "title": "TF Alignment + Finite XYZ", "input": "Two PointCloud2 inputs + their respective timestamps", "operation": "Uses Fusion's own TF buffer to express both clouds in base_footprint at the output time through odom. Removes non-finite XYZ before and after transformation.", "output": "Two XYZ clouds aligned to the same frame / time.", "implementations": [{"node": "fusion_Fusion", "function": "transformBetweenTimes() / transformFiniteCloud()", "path": "../hsky_lidar_fusion/src/lidar_fusion_node.cpp"}, {"node": "fusion_FusionFunctions", "function": "transformFiniteCloud()", "path": "../hsky_lidar_fusion/include/hsky_lidar_fusion/fusion_core.hpp"}], "node": "fusion_Fusion"}, "fusion_merge": {"process": "fusion", "title": "Concatenate → Merged Cloud", "input": "Aligned Ouster XYZ + Hokuyo XYZ", "operation": "Concatenates in Ouster → Hokuyo order. Fusion applies no Envelope, ROI, Height, or Voxel; overlapping points remain for downstream obstacle filtering.", "output": "sensors/lidar/fused/points_merged · XYZ PointCloud2.", "implementations": [{"node": "fusion_FusionFunctions", "function": "concatenateClouds()", "path": "../hsky_lidar_fusion/include/hsky_lidar_fusion/fusion_core.hpp"}, {"node": "fusion_Fusion", "function": "PointCloudFusionNode::fusionCallback() → fused_cloud_pub_->publish()", "path": "../hsky_lidar_fusion/src/lidar_fusion_node.cpp"}], "node": "fusion_FusionFunctions"}, "fusion_watchdog": {"process": "fusion", "title": "Successful-output Watchdog", "input": "Timestamp of the last successful publication", "operation": "Enabled by default. Refreshes the Watchdog only after successful processing and publication. An independent timer checks output health; timeouts log warnings without directly publishing cmd_vel.", "output": "Output health warnings; this is not a cloud-filtering step.", "implementations": [{"node": "fusion_Fusion", "function": "PointCloudFusionNode::watchdogCallback()", "path": "../hsky_lidar_fusion/src/lidar_fusion_node.cpp"}], "node": "fusion_Fusion"}, "obstacle_guard": {"process": "obstacle", "title": "Frame / Layout / Decode", "input": "points_merged · XYZ PointCloud2", "operation": "Checks input frame and message layout before decoding. Invalid clouds are discarded.", "output": "XYZ cloud in the configured frame.", "implementations": [{"node": "obstacle_ObstacleNode", "function": "PointCloudObstacleFilterNode::cloudCallback()", "path": "../hsky_obstacle_filtering/src/pointcloud_obstacle_filter_node.cpp"}], "node": "obstacle_ObstacleNode"}, "obstacle_envelope": {"process": "obstacle", "title": "Nominal Envelope Recheck", "input": "Merged XYZ + nominal Envelope Bounds", "operation": "Rejects points inside the nominal robot Envelope using closed min/max intervals. Exterior Ouster returns inside the planning StopZone remain observable. No Padding or URDF reload occurs.", "output": "Candidate points outside the static Envelope; finite values are checked next.", "implementations": [{"node": "obstacle_ObstaclePipeline", "function": "ObstacleFilterPipeline::process()", "path": "../hsky_obstacle_filtering/src/obstacle_filter_pipeline.cpp"}], "node": "obstacle_ObstaclePipeline"}, "obstacle_roi": {"process": "obstacle", "title": "ROI + Height: one traversal", "input": "XYZ outside the Envelope", "operation": "In one traversal, checks finite values first, then ROI / Height when enabled; boundaries are inclusive. The finite check always runs, even when ROI / Height are disabled.", "output": "Points satisfying the spatial and height constraints.", "implementations": [{"node": "obstacle_ROI", "function": "RoiHeightFilter::accepts()", "path": "../hsky_obstacle_filtering/include/hsky_obstacle_filtering/algorithms/roi_height_filter.h"}, {"node": "obstacle_ObstaclePipeline", "function": "ObstacleFilterPipeline::process()", "path": "../hsky_obstacle_filtering/src/obstacle_filter_pipeline.cpp"}], "node": "obstacle_ROI"}, "obstacle_voxel": {"process": "obstacle", "title": "Voxel II: Centroid", "input": "XYZ selected by ROI / Height", "operation": "Default 5 cm cells / Min 1; calculates the XYZ centroid of each cell. Its role differs from Voxel I, which selects original representative points.", "output": "Obstacle Cloud on sensors/lidar/fused/points_obstacles by default. A shared obstacle_cloud_topic selects a custom output for Filtering and Navigation. The Node preserves the Fusion input header.", "implementations": [{"node": "obstacle_Centroid", "function": "CentroidVoxelDownsampler::process()", "path": "../hsky_obstacle_filtering/include/hsky_obstacle_filtering/algorithms/centroid_voxel_downsampler.h"}, {"node": "obstacle_ObstacleNode", "function": "PointCloudObstacleFilterNode::cloudCallback() → publisher_->publish()", "path": "../hsky_obstacle_filtering/src/pointcloud_obstacle_filter_node.cpp"}], "node": "obstacle_Centroid"}}, "processes": {"ouster": {"label": "Ouster SelfFilter", "executable": "pointcloud_self_filter_node", "node": "ouster_PCFront", "steps": ["ouster_guard", "ouster_mask", "ouster_full", "ouster_voxel"]}, "hokuyo": {"label": "Hokuyo SelfFilter", "executable": "laserscan_self_filter_node", "node": "hokuyo_LSFront", "steps": ["hokuyo_project", "hokuyo_mask", "hokuyo_scan", "hokuyo_cloud", "hokuyo_motion"]}, "fusion": {"label": "LiDAR Fusion", "executable": "lidar_fusion_node", "node": "fusion_Fusion", "steps": ["fusion_sync", "fusion_tf", "fusion_merge", "fusion_watchdog"]}, "obstacle": {"label": "Obstacle Filter", "executable": "pointcloud_obstacle_filter_node", "node": "obstacle_ObstacleNode", "steps": ["obstacle_guard", "obstacle_envelope", "obstacle_roi", "obstacle_voxel"]}}, "classDefinitions": {"Host": {"name": "SelfFilterNodeHost", "role": "ROS Node / lifecycle", "methods": ["initialize()", "transformProvider()", "reportPublished() / reportDropped()"], "fields": ["frontend_ : owns exactly one", "config_manager_ : owns", "TF / Health / Diagnostics : owns"], "path": "../hsky_self_filtering_ros/src/node/self_filter_node_host.cpp", "description": "Each sensor process has its own Host. It owns the ConfigManager and startup parameter guard for its lifetime. At initialization it builds and transfers CollisionBodies, then calls the selected Frontend.start(). The Host does not retain the robot model or process every frame through a serial entry point.", "package": "hsky_self_filtering_ros"}, "Config": {"name": "ConfigManager", "role": "ROS / startup parameters", "methods": ["loadParameters()"], "fields": ["startup parameter guard : owns"], "path": "../hsky_self_filtering_ros/src/common/config/config_manager.cpp", "description": "Owned by the Host as config_manager_. loadParameters() validates, normalizes, and writes back startup parameters. A retained callback rejects changes to loaded filter settings and permits assignments of the same value. use_sim_time and other components retain their own parameter policies. Core uses the validated configuration.", "package": "hsky_self_filtering_ros"}, "Frontend": {"name": "FilterFrontend", "role": "interface", "methods": ["descriptor()", "start(host, parameters, bodies)"], "fields": [], "path": "../hsky_self_filtering_ros/src/frontends/filter_frontend.hpp", "description": "The Host owns one concrete implementation of this interface. PointCloud and LaserScan are alternatives; one Host does not contain both.", "package": "hsky_self_filtering_ros"}, "PCFront": {"name": "PointCloudFrontend", "role": "ROS Subscription / Publisher", "methods": ["start()", "cloudCallback(PointCloud2)"], "fields": ["frame_adapter_ : owns", "host_ : borrowed pointer"], "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frontend.cpp", "description": "The callback checks timestamps, calls the PointCloud Adapter, suppresses unsafe output, then publishes Self-Filtered / Downsampled clouds and reports diagnostics.", "topics": ["PUB sensors/lidar/ouster/points_self_filtered · Self-Filtered Cloud · before Voxel", "PUB sensors/lidar/ouster/points_downsampled · Voxel I on/off → Fusion / MOLA / OctoMap"], "package": "hsky_self_filtering_ros"}, "LSFront": {"name": "LaserScanFrontend", "role": "ROS Subscription / Publisher", "methods": ["start()", "scanCallback(LaserScan)"], "fields": ["frame_adapter_ : owns", "host_ : borrowed pointer"], "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frontend.cpp", "description": "The callback checks timestamps, calls the LaserScan Adapter, suppresses unsafe output, then publishes the filtered scan / projected cloud.", "topics": ["PUB sensors/lidar/hokuyo/scan_self_filtered · LaserScan", "PUB sensors/lidar/hokuyo/points_self_filtered · PointCloud2 → Fusion"], "package": "hsky_self_filtering_ros"}, "PCInterface": {"name": "PointCloudFrameAdapter", "role": "interface", "methods": ["processMessage(PointCloud2)"], "fields": [], "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frame_adapter.hpp", "description": "The Frontend stores a base-class unique_ptr. The factory creates TypedPointCloudFrameAdapter<PointT> for the selected PointType.", "package": "hsky_self_filtering_ros"}, "LSInterface": {"name": "LaserScanFrameAdapter", "role": "interface", "methods": ["processMessage(LaserScan)"], "fields": [], "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.hpp", "description": "The Frontend stores a base-class unique_ptr. The factory returns LaserScanFrameAdapterImpl.", "package": "hsky_self_filtering_ros"}, "PCAdapter": {"name": "TypedPointCloudFrameAdapter<PointT>", "role": "Decode / original record reconstruction", "methods": ["processMessage()"], "fields": ["frame_pipeline_ : owns", "first_point_voxel_ : owns", "downsampling_enabled_ : startup flag"], "path": "../hsky_self_filtering_ros/src/frontends/pointcloud/pointcloud_frame_adapter.cpp", "description": "First calls SelfFilterFramePipeline to obtain one keep_mask, then copies complete original records to produce the Self-Filtered Cloud before Voxel. With downsampling.enabled=true, FirstPointVoxelDownsampler selects representative points using that same keep_mask, original source XYZ, and a double-precision TF. With false, selection is bypassed: points_downsampled has the same content, order, fields, and header as the Self-Filtered Cloud. Both topics remain available and SelfFilter always runs. Voxel I is separate from SelfFilterFramePipeline.", "package": "hsky_self_filtering_ros"}, "LSAdapter": {"name": "LaserScanFrameAdapterImpl", "role": "Projection / beam index reconstruction", "methods": ["processMessage()", "projectInScanFrame() / keepBeams()", "projectMotionCompensated() [optional]"], "fields": ["frame_pipeline_ : owns", "laser_projection_ : owns"], "path": "../hsky_self_filtering_ros/src/frontends/laserscan/laserscan_frame_adapter.cpp", "description": "Projects points for mask calculation, calls SelfFilterFramePipeline, then reconstructs scan beams using the single keep_mask. If TF or model state is unavailable, the adapter returns diagnostics without building raw output messages. Optional Motion Compensation does not change the published scan indices.", "package": "hsky_self_filtering_ros"}, "SelfPipeline": {"name": "SelfFilterFramePipeline<PointT>", "role": "Core / per-frame robot mask", "methods": ["processFrame()"], "fields": ["mask_filter_ : owns", "transform_provider_ : borrowed"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/pipeline/self_filter_frame_pipeline.h", "description": "Transforms into the filter frame, executes the robot mask pipeline, and returns one keep_mask aligned with the original input, filtered_cloud, and TF. Each Adapter has its own instance.", "package": "hsky_self_filtering_core"}, "RepVoxel": {"name": "FirstPointVoxelDownsampler", "role": "Core / Voxel I", "methods": ["selectMask(source, TF, keep_mask)"], "fields": [], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/first_point_voxel_downsampler.h", "description": "Owned directly by the PointCloud Adapter. selectMask() runs only when downsampling.enabled=true. Enabled by default, it uses 5 cm cells / Min 2, original XYZ, double-precision TF, and the Core keep_mask to select the first original point. When disabled, the Adapter bypasses this algorithm and publishes the Self-Filtered Cloud on the same points_downsampled topic.", "package": "hsky_self_filtering_core"}, "Mask": {"name": "MaskFilter<PointT>", "role": "Core / Robot Mask Policy", "methods": ["processFilter()", "applyMaskPolicy()"], "fields": ["check_group_ : owns", "mask_calculator_ : owns"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/mask_filter.h", "description": "Updates body state, calculates Containment / Intersection state, applies the mask policy, and returns one keep_mask aligned point-for-point with the input.", "package": "hsky_self_filtering_core"}, "Group": {"name": "CheckGroup", "role": "Core / current body state", "methods": ["updateFromTransforms()"], "fields": ["units_ : owns collision geometry"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/check_group.h", "description": "Ultimately owns the body geometry transferred during Host initialization. Updates poses / bounds from TF each frame; this is an internal object, not another ROS Node.", "package": "hsky_self_filtering_core"}, "Calculator": {"name": "FilterMaskCalculator<PointT>", "role": "Core / point-to-robot geometry queries", "methods": ["computeMask()"], "fields": ["check_group_ : borrowed reference"], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/filter_mask_calculator.h", "description": "Reads the updated CheckGroup to calculate Containment or Shadow state for each point. It does not own the CheckGroup.", "package": "hsky_self_filtering_core"}, "TFInterface": {"name": "TransformProvider", "role": "Core interface", "methods": ["lookupTransform()"], "fields": [], "path": "../hsky_self_filtering_core/include/hsky_self_filtering_core/algorithms/transform_provider.h", "description": "Core depends only on this interface, without depending on the ROS Host or its ROS implementation.", "package": "hsky_self_filtering_core"}, "ROSTF": {"name": "Ros2TransformProvider", "role": "ROS / TF interface implementation", "methods": ["lookupTransform()"], "fields": ["buffer_ : borrowed Host TF Buffer"], "path": "../hsky_self_filtering_ros/src/common/tf/ros2_transform_provider.hpp", "description": "Owned by the Host and borrows its TF buffer. Implements the Core TransformProvider interface and is injected into the Pipeline.", "package": "hsky_self_filtering_ros"}, "ObstacleNode": {"name": "PointCloudObstacleFilterNode", "role": "Independent ROS Node / no Host-Frontend", "methods": ["PointCloudObstacleFilterNode()", "cloudCallback(PointCloud2)"], "fields": ["pipeline_ : owns", "parameter_guard_ : owns startup Callback"], "path": "../hsky_obstacle_filtering/src/pointcloud_obstacle_filter_node.cpp", "description": "The independent hsky_obstacle_filtering package. After reading configuration and constructing ObstacleFilterPipeline, the constructor snapshots this Node's loaded parameters and retains parameter_guard_ for its lifetime. There is no extra ConfigManager or freeze method. Changes are rejected; same-value assignments are allowed. use_sim_time and other components retain their own policies. Each cloudCallback() checks frame, then calls the shared readPointCloud2Xyz() wire decoder, calls the Pipeline, encodes, and publishes. Input is already in the filter frame; no dynamic URDF model is built.", "topics": ["SUB sensors/lidar/fused/points_merged", "PUB sensors/lidar/fused/points_obstacles · XYZ PointCloud2"], "package": "hsky_obstacle_filtering"}, "ObstaclePipeline": {"name": "ObstacleFilterPipeline", "role": "Algorithm library / obstacle cloud pipeline", "methods": ["process(mergedCloud)"], "fields": ["robot_envelope_min/max : values", "roi_height_filter_ : owns", "centroid_voxel_ : owns"], "path": "../hsky_obstacle_filtering/src/obstacle_filter_pipeline.cpp", "description": "The independent hsky_obstacle_filtering package. One entry point executes Envelope → ROI → Height → Centroid Voxel and returns the final XYZ cloud.", "package": "hsky_obstacle_filtering"}, "ROI": {"name": "RoiHeightFilter", "role": "Algorithm library / spatial selection", "methods": ["accepts(point)"], "fields": [], "path": "../hsky_obstacle_filtering/include/hsky_obstacle_filtering/algorithms/roi_height_filter.h", "description": "The independent hsky_obstacle_filtering package. Checks finite values, ROI, and height in one traversal; it does not read a robot model.", "package": "hsky_obstacle_filtering"}, "Centroid": {"name": "CentroidVoxelDownsampler<PointXYZ>", "role": "Algorithm Library / Voxel II", "methods": ["process(cloud)"], "fields": [], "path": "../hsky_obstacle_filtering/include/hsky_obstacle_filtering/algorithms/centroid_voxel_downsampler.h", "description": "The independent hsky_obstacle_filtering package. Uses 5 cm cells / Min 1 and calculates the XYZ centroid; it does not query a robot model.", "package": "hsky_obstacle_filtering"}, "Fusion": {"name": "PointCloudFusionNode", "role": "hsky_lidar_fusion · independent ROS Node", "methods": ["PointCloudFusionNode()", "freezeStartupParameters()", "fusionCallback()", "transformBetweenTimes()", "watchdogCallback()"], "private_methods": ["fusionCallback()", "transformBetweenTimes()", "watchdogCallback()", "freezeStartupParameters()"], "fields": ["ouster_sub_ / hokuyo_sub_ : message_filters Subscribers", "synchronizer_ : owns ApproximateTime Synchronizer", "tf_buffer_ / tf_listener_ : owns independent TF resources", "fused_cloud_pub_ : PointCloud2 Publisher", "watchdog_timer_ : optional successful-output watchdog", "parameter_guard_ : owns startup Callback"], "path": "../hsky_lidar_fusion/src/lidar_fusion_node.cpp", "description": "ApproximateTime pairs the two Self-Filtered PointCloud2 inputs. Checks frame / timestamp, uses the newer input timestamp as the output time, and aligns both clouds through odom into base_footprint. Extracts finite XYZ, concatenates Ouster → Hokuyo, and publishes. Uses its own TF buffer / listener; applies no Envelope, ROI, Height, or Voxel. At startup, freezeStartupParameters() writes the normalized frames back to ROS, snapshots this Node's configuration, and retains parameter_guard_. Changes are rejected; same-value assignments are allowed. use_sim_time and TF component parameters retain their own update policies. This method does not run each frame or depend on the sensor ConfigManager.", "topics": ["SUB sensors/lidar/ouster/points_downsampled", "SUB sensors/lidar/hokuyo/points_self_filtered", "PUB sensors/lidar/fused/points_merged · XYZ PointCloud2"], "package": "hsky_lidar_fusion"}, "FusionFunctions": {"name": "fusion_core.hpp · Free Functions", "role": "hsky_lidar_fusion · free functions", "kind": "functions", "methods": ["transformFiniteCloud()", "concatenateClouds()"], "fields": [], "path": "../hsky_lidar_fusion/include/hsky_lidar_fusion/fusion_core.hpp", "description": "These are two free functions, not a FusionCore class. transformFiniteCloud() uses readPointCloud2Xyz() to decode FLOAT32 XYZ in either byte order, removes non-finite values, and applies TF. concatenateClouds() concatenates Ouster → Hokuyo, encodes PointCloud2, and sets the output frame and timestamp.", "package": "hsky_lidar_fusion"}}, "instanceClusters": [{"id": "envelope", "kind": "package", "box": [24, 52, 680, 174], "title": "hsky_robot_envelope", "subtitle": "Shared configuration · startup only", "package": "hsky_robot_envelope", "process": "shared"}, {"id": "sensor_launch", "kind": "package", "box": [752, 52, 350, 174], "title": "hsky_self_filtering_ros", "subtitle": "Launch · startup only", "package": "hsky_self_filtering_ros", "process": "shared"}, {"id": "obstacle_launch", "kind": "package", "box": [1120, 52, 336, 174], "title": "hsky_obstacle_filtering", "subtitle": "Launch · startup only", "package": "hsky_obstacle_filtering", "process": "shared"}, {"id": "ouster", "kind": "process", "box": [24, 282, 680, 922], "title": "Ouster instance", "subtitle": "/ouster_self_filter · pointcloud_self_filter_node", "package": null, "process": "ouster"}, {"id": "ouster_ros", "kind": "package", "box": [40, 344, 648, 354], "title": "hsky_self_filtering_ros", "subtitle": "", "package": "hsky_self_filtering_ros", "process": "ouster"}, {"id": "ouster_core", "kind": "package", "box": [40, 726, 648, 442], "title": "hsky_self_filtering_core", "subtitle": "", "package": "hsky_self_filtering_core", "process": "ouster"}, {"id": "hokuyo", "kind": "process", "box": [752, 282, 704, 922], "title": "Hokuyo instance", "subtitle": "/hokuyo_self_filter · laserscan_self_filter_node", "package": null, "process": "hokuyo"}, {"id": "hokuyo_ros", "kind": "package", "box": [768, 344, 672, 354], "title": "hsky_self_filtering_ros", "subtitle": "", "package": "hsky_self_filtering_ros", "process": "hokuyo"}, {"id": "hokuyo_core", "kind": "package", "box": [768, 726, 672, 442], "title": "hsky_self_filtering_core", "subtitle": "", "package": "hsky_self_filtering_core", "process": "hokuyo"}, {"id": "fusion", "kind": "process", "box": [24, 1370, 1432, 330], "title": "Fusion instance", "subtitle": "/lidar_fusion · lidar_fusion_node", "package": null, "process": "fusion"}, {"id": "fusion_pkg", "kind": "package", "box": [40, 1426, 1400, 252], "title": "hsky_lidar_fusion", "subtitle": "", "package": "hsky_lidar_fusion", "process": "fusion"}, {"id": "obstacle", "kind": "process", "box": [24, 1810, 1432, 374], "title": "Obstacle Filter instance", "subtitle": "/pointcloud_obstacle_filter · pointcloud_obstacle_filter_node", "package": null, "process": "obstacle"}, {"id": "obstacle_pkg", "kind": "package", "box": [40, 1866, 1400, 296], "title": "hsky_obstacle_filtering", "subtitle": "", "package": "hsky_obstacle_filtering", "process": "obstacle"}]}</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById('map-data').textContent);
+  const el = id => document.getElementById(id);
+  const diagrams = {flow: el('flow-svg'), classes: el('class-svg')};
+  const panels = {flow: el('flow-panel'), classes: el('class-panel')};
+  const papers = {flow: el('flow-paper'), classes: el('class-paper')};
+  const widths = {flow: 0, classes: 0};
+  let view = 'flow';
+  let selectedStep = 'ouster_mask';
+  let lastFlowStep = selectedStep;
+  let selectedNode = data.steps[selectedStep].node;
+  let sourcePath = '';
+  let focus = false;
+  let fitMode = {flow: 'all', classes: 'width'};
+
+  const privateMethod = method => /^(initialize|cloudCallback|scanCallback|projectInScanFrame|projectMotionCompensated|applyMaskPolicy)\(/.test(method);
+  const processName = id => data.processes[id]?.label || (id === 'shared' ? 'Shared configuration' : id);
+  const instanceName = id => {
+    const node = data.nodes[id];
+    return (node.instance ? node.instance + ' : ' : '') + node.name;
+  };
+  const relationName = id => processName(data.nodes[id].process) + ' / ' + instanceName(id);
+
+  function list(id, items) {
+    const parent = el(id);
+    parent.replaceChildren();
+    for (const text of items) {
+      const item = document.createElement('li');
+      item.textContent = text;
+      parent.append(item);
+    }
+  }
+
+  function source(path) {
+    const url = new URL(path, document.baseURI);
+    sourcePath = url.protocol === 'file:' ? decodeURIComponent(url.pathname) : url.href;
+    el('source-path').textContent = path;
+    el('source-link').href = url.href;
+    el('notice').textContent = '';
+  }
+
+  function highlight() {
+    document.querySelectorAll('#flow-svg .flow-step').forEach(group => {
+      group.classList.toggle('selected', group.dataset.step === selectedStep);
+    });
+    document.querySelectorAll('#flow-svg .process').forEach(group => {
+      group.classList.toggle('selected', !!selectedStep && group.dataset.process === data.steps[selectedStep].process);
+    });
+
+    const adjacent = new Set([selectedNode]);
+    const relevant = new Set();
+    data.edges.forEach(([from, to], index) => {
+      if (from === selectedNode || to === selectedNode) {
+        adjacent.add(from);
+        adjacent.add(to);
+        relevant.add(index);
+      }
+    });
+    for (const id of Object.keys(data.nodes)) {
+      const group = el('node-' + id);
+      group.classList.toggle('dimmed', focus && !adjacent.has(id));
+      group.classList.toggle('chosen', focus && id === selectedNode);
+    }
+    data.edges.forEach((edge, index) => {
+      const group = el('edge-' + index);
+      // Keep the complete inter-process data path readable while inspecting
+      // one instance. A directly selected Topic is highlighted normally.
+      group.classList.toggle('dimmed', focus && edge[2] !== 'topic' && !relevant.has(index));
+      group.classList.toggle('related', focus && relevant.has(index));
+    });
+  }
+
+  function renderStep() {
+    const step = data.steps[selectedStep];
+    const node = data.nodes[step.node];
+    el('step-details').hidden = false;
+    el('class-details').hidden = true;
+    el('selection-context').textContent = processName(step.process) + ' · Processing step';
+    el('selected-name').textContent = step.title;
+    el('package-name').textContent = 'Primary implementation: ' + node.package;
+    el('step-input').textContent = step.input;
+    el('step-operation').textContent = step.operation;
+    el('step-output').textContent = step.output;
+    const parent = el('implementation-list');
+    parent.replaceChildren();
+    for (const implementation of step.implementations) {
+      const item = document.createElement('li');
+      const code = document.createElement('code');
+      const link = document.createElement('a');
+      code.textContent = implementation.function;
+      link.textContent = implementation.path.split('/').slice(-2).join('/');
+      link.href = new URL(implementation.path, document.baseURI).href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      item.append(code, link);
+      parent.append(item);
+    }
+    source(step.implementations[0].path);
+    highlight();
+  }
+
+  function renderNode() {
+    const node = data.nodes[selectedNode];
+    el('step-details').hidden = true;
+    el('class-details').hidden = false;
+    el('selection-context').textContent = processName(node.process) + ' · ' + node.role;
+    el('selected-name').textContent = instanceName(selectedNode);
+    el('package-name').textContent = 'Process: ' + processName(node.process) + ' · Package: ' + node.package;
+    el('description').textContent = node.description;
+    list('topics', node.topics || []);
+    el('topics-section').hidden = !node.topics?.length;
+
+    const nonClass = node.kind === 'functions' || node.kind === 'config';
+    el('methods').previousElementSibling.textContent = node.kind === 'config' ?
+      'Configuration / entry points' : node.kind === 'functions' ? 'Free functions' : 'Key methods · ＋ Public / − Private';
+    el('fields').previousElementSibling.textContent = node.kind === 'config' ?
+      'Configuration role' : node.kind === 'functions' ? 'Function details' : 'Members / lifetime';
+    list('methods', node.methods.map(method => nonClass ? method :
+      ((node.private_methods || []).includes(method) || privateMethod(method) ? '− ' : '+ ') + method));
+    list('fields', node.kind === 'functions' ? ['Free functions; no member objects.'] :
+      node.fields.length ? node.fields :
+        [node.kind === 'config' ? 'Shared configuration resource; no runtime C++ instance.' : 'Key members only; see source for the complete definition.']);
+
+    const words = {
+      owns: 'Owns', borrows: 'Borrows', calls: 'Startup call',
+      calls_runtime: 'C++ function call', implements: 'Implements interface', realizes: 'Implements interface',
+      topic: 'ROS Topic', startup: 'Startup configuration'
+    };
+    const relations = data.edges.filter(edge => edge[0] === selectedNode || edge[1] === selectedNode);
+    list('relations', relations.map(([from, to, kind, label]) => {
+      const ends = kind === 'realizes' ? relationName(to) + ' implements ' + relationName(from) :
+        relationName(from) + ' → ' + relationName(to);
+      return ends + ' · ' + (words[kind] || kind) + (label ? ' · ' + label.replace(/\n/g, ' / ') : '');
+    }));
+    source(node.path);
+    highlight();
+  }
+
+  function selectStep(id) {
+    selectedStep = id;
+    lastFlowStep = id;
+    selectedNode = data.steps[id].node;
+    renderStep();
+  }
+
+  function selectNode(id) {
+    selectedStep = null;
+    selectedNode = id;
+    focus = true;
+    renderNode();
+  }
+
+  function setWidth(value) {
+    const width = Math.max(300, Math.min(5000, value));
+    widths[view] = width;
+    papers[view].style.width = width + 'px';
+    el('zoom-value').textContent = Math.round(width / diagrams[view].viewBox.baseVal.width * 100) + '%';
+  }
+
+  function fit(all) {
+    fitMode[view] = all ? 'all' : 'width';
+    const panel = panels[view];
+    const box = diagrams[view].viewBox.baseVal;
+    const available = Math.max(300, panel.clientWidth - 24);
+    // The 1480-unit instance map uses 14-unit labels. Keep normal reading at
+    // >= 11 screen pixels; narrow displays can scroll the viewer horizontally.
+    const readableClassWidth = Math.max(1164, Math.ceil(box.width * 11 / 14));
+    const width = all ? Math.min(available, (panel.clientHeight - 24) * box.width / box.height) :
+      view === 'classes' ? Math.max(readableClassWidth, available) : available;
+    setWidth(width);
+    panel.scrollTop = 0;
+    panel.scrollLeft = 0;
+  }
+
+  function resize() {
+    if (innerWidth > 1400) {
+      const occupied = document.querySelector('header').offsetHeight +
+        document.querySelector('nav').offsetHeight + document.querySelector('.toolbar').offsetHeight +
+        el('view-note').offsetHeight;
+      document.querySelector('.app').style.height = Math.max(420, innerHeight - occupied) + 'px';
+    } else {
+      document.querySelector('.app').style.height = 'auto';
+    }
+  }
+
+  function setView(next, options = {}) {
+    if (next === 'flow' && !selectedStep) {
+      const matching = Object.entries(data.steps).find(([, step]) =>
+        step.node === selectedNode || step.implementations.some(item => item.node === selectedNode));
+      const process = data.nodes[selectedNode].process;
+      const firstProcessStep = data.processes[process]?.steps?.[0];
+      selectedStep = matching ? matching[0] : firstProcessStep || lastFlowStep;
+      lastFlowStep = selectedStep;
+      selectedNode = data.steps[selectedStep].node;
+    }
+    view = next;
+    if (view === 'classes') {
+      focus = options.focus === true;
+      if (!focus) selectedStep = null;
+    }
+    for (const key of ['flow', 'classes']) {
+      panels[key].hidden = key !== view;
+      el('view-' + key).setAttribute('aria-selected', String(key === view));
+    }
+    el('flow-legend').hidden = view !== 'flow';
+    el('class-legend').hidden = view !== 'classes';
+    el('show-all').hidden = view !== 'classes';
+    el('help').textContent = view === 'flow' ?
+      'Select a step to inspect input, operation, output, functions, and source' :
+      'Select an instance to inspect objects, functions, and package ownership; green links are ROS topics';
+    el('view-note').textContent = view === 'flow' ?
+      'Shows the data path with Fusion enabled (on by default with both sensors). Green links are asynchronous topics; thin arrows show data dependencies within callbacks. Initialization does not repeat each frame.' :
+      'Each process expands its own instances; package boundaries show code ownership. Separate instances of the same class appear independently. Green links are asynchronous topics; startup configuration links apply only during initialization.';
+    resize();
+    if (widths[view]) setWidth(widths[view]);
+    else fit(view === 'flow');
+    if (selectedStep) renderStep();
+    else renderNode();
+  }
+
+  document.querySelectorAll('#flow-svg .flow-step').forEach(group => {
+    const activate = () => selectStep(group.dataset.step);
+    group.addEventListener('click', activate);
+    group.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate();
+      }
+    });
+  });
+  document.querySelectorAll('#flow-svg .process-hit').forEach(group => {
+    const activate = () => selectStep(data.processes[group.dataset.process].steps[0]);
+    group.addEventListener('click', activate);
+    group.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activate();
+      }
+    });
+  });
+  for (const id of Object.keys(data.nodes)) {
+    const group = el('node-' + id);
+    group.setAttribute('role', 'button');
+    group.setAttribute('tabindex', '0');
+    group.setAttribute('aria-label', relationName(id) + ': view implementation');
+    group.querySelectorAll('a').forEach(link => link.removeAttribute('xlink:href'));
+    group.addEventListener('click', event => {
+      event.preventDefault();
+      selectNode(id);
+    });
+    group.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectNode(id);
+      }
+    });
+  }
+
+  el('view-flow').onclick = () => setView('flow');
+  el('view-classes').onclick = () => setView('classes');
+  el('zoom-in').onclick = () => {fitMode[view] = null; setWidth(widths[view] * 1.2);};
+  el('zoom-out').onclick = () => {fitMode[view] = null; setWidth(widths[view] / 1.2);};
+  el('fit-all').onclick = () => fit(true);
+  el('fit-width').onclick = () => fit(false);
+  el('show-all').onclick = () => {focus = false; highlight();};
+  el('show-class').onclick = () => {
+    setView('classes', {focus: true});
+    const box = el('node-' + selectedNode).getBoundingClientRect();
+    const viewport = panels.classes.getBoundingClientRect();
+    panels.classes.scrollTop += box.top - viewport.top - 60;
+    panels.classes.scrollLeft += box.left - viewport.left - 80;
+  };
+  el('copy-source').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(sourcePath);
+      el('notice').textContent = 'Source path copied';
+    } catch {
+      el('notice').textContent = 'Select and copy the path above';
+    }
+  };
+  window.addEventListener('resize', () => {
+    resize();
+    if (fitMode[view]) fit(fitMode[view] === 'all');
+  });
+
+  if (location.hash === '#instances') selectedNode = 'ouster_Host';
+  setView(location.hash === '#instances' ? 'classes' : 'flow');
+})();
+
+</script>
+</body>
+</html>

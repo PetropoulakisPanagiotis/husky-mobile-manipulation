@@ -1,0 +1,19 @@
+/**/hokuyo_self_filter:
+  ros__parameters:
+    # Shared exact attached_boxes are injected from robot_envelope.yaml by launch.
+    model:
+      source: attached_box
+    mask:
+      mode: containment
+    input_topic: sensors/lidar/hokuyo/scan_raw
+    output_scan_topic: sensors/lidar/hokuyo/scan_self_filtered
+    output_cloud_topic: sensors/lidar/hokuyo/points_self_filtered
+    max_input_age_sec: 0.5
+    tf_timeout_sec: 0.10
+    max_future_skew_sec: 0.10
+    output_timeout_sec: 0.5
+    laser_geometry:
+      motion_compensation_enabled: false
+      fixed_frame: odom
+    publish_markers: true
+    marker_topic: self_filter/hokuyo/attached_boxes

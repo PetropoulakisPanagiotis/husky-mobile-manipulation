@@ -1,0 +1,41 @@
+# Projection of the FILTERED MOLA local 3D map into nav_msgs/OccupancyGrid.
+# Upstream local_map_filtered removes low/high Z geometry and downsamples using
+# hsky_self_filtering_ros's shared Ouster filter settings before this 2D projection.
+# Gazebo and MuJoCo share the same grid geometry.
+#
+# NOTE: This is the separate MOLA PointCloud -> OccupancyGrid path. Its
+# unknown_as_free parameter does NOT control the shared OctoMap planner-grid
+# policy. The live OctoMap policy is owned by
+# bringup.shared_map.conservative_grid.unknown_is_obstacle.
+
+/**:
+  ros__parameters:
+    input_topic: mola/lidar_odometry/local_map_filtered
+    output_topic: mola/occupancy_grid
+    frame_id: map
+
+    publish_rate_hz: 1.0
+    input_timeout_sec: 2.5
+
+    resolution: 0.075
+    min_height: 0.20
+    max_height: 1.20
+
+    auto_bounds: true
+    padding: 1.0
+
+    fixed_min_x: -30.0
+    fixed_max_x: 30.0
+    fixed_min_y: -30.0
+    fixed_max_y: 30.0
+
+    min_points_per_cell: 10
+    point_stride: 1
+
+    # Treating unobserved cells as free is an approximation, without ray tracing.
+    unknown_as_free: true
+
+    occupied_value: 100
+    free_value: 0
+    unknown_value: -1
+    max_grid_cells: 4000000

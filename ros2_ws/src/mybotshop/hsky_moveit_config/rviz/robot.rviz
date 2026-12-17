@@ -1,0 +1,103 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.4
+      Cell Size: 0.25
+      Class: rviz_default_plugins/Grid
+      Enabled: true
+      Name: Grid
+      Plane: XY
+      Plane Cell Count: 16
+      Reference Frame: base_footprint
+      Value: true
+    - Class: moveit_rviz_plugin/MotionPlanning
+      Enabled: true
+      Name: MotionPlanning
+      Planned Path:
+        Loop Animation: false
+        Robot Alpha: 0.5
+        Show Robot Visual: true
+        Trajectory Topic: display_planned_path
+      Planning Request:
+        Planning Group: arm
+        Query Goal State: true
+        Query Start State: false
+      Planning Scene Topic: monitored_planning_scene
+      Robot Description: robot_description
+      Scene Geometry:
+        Show Scene Geometry: true
+      Scene Robot:
+        Robot Alpha: 1
+        Show Robot Visual: true
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Fused obstacles
+      Enabled: true
+      Topic: {Value: sensors/lidar/fused/points_obstacles, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 255; 185; 70
+      Style: Flat Squares
+      Size (m): 0.045
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Ouster self-filtered
+      Enabled: false
+      Value: false
+      Topic: {Value: sensors/lidar/ouster/points_self_filtered, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 85; 205; 255
+      Style: Points
+      Size (Pixels): 3
+    - Class: rviz_default_plugins/LaserScan
+      Name: Hokuyo self-filtered
+      Enabled: false
+      Value: false
+      Topic: {Value: sensors/lidar/hokuyo/scan_self_filtered, Reliability Policy: Best Effort}
+      Color Transformer: FlatColor
+      Color: 100; 235; 175
+      Style: Points
+      Size (Pixels): 3
+    - Class: rviz_default_plugins/Axes
+      Name: Task axes
+      Enabled: true
+      Value: true
+      Reference Frame: arm_link_base
+      Length: 0.25
+      Radius: 0.008
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: false
+      Value: false
+      Marker Scale: 0.25
+      Show Axes: true
+      Show Arrows: true
+      Show Names: false
+  Enabled: true
+  Global Options:
+    Fixed Frame: base_footprint
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 2.8
+      Focal Point:
+        X: 0.08
+        Y: 0
+        Z: 0.05
+      Pitch: 0.55
+      Target Frame: arm_link_base
+      Yaw: 0.85
+Window Geometry:
+  # Keep the planning controls docked beside a larger 3D viewport.
+  QMainWindow State: 000000ff00000000fd0000000100000000000002010000029dfc0200000003fb00000044004d006f00740069006f006e0050006c0061006e006e0069006e00670020002d0020005400720061006a006500630074006f0072007900200053006c00690064006500720000000000ffffffff0000004100fffffffb0000001c004d006f00740069006f006e0050006c0061006e006e0069006e0067010000003e000001880000017d00fffffffb000000100044006900730070006c00610079007301000001cc0000010f000000cb00ffffff000002a90000029d00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Width: 1280
+  Height: 760

@@ -1,0 +1,7 @@
+/**/platform_velocity_controller:
+  ros__parameters:
+    # Wheel mode: controller owns TF; adapter only forwards odometry.
+    enable_odom_tf: true
+    tf_frame_prefix_enable: false
+    odom_frame_id: odom
+    base_frame_id: base_forward_link

@@ -1,0 +1,9 @@
+<mujocoinclude>
+  <config key="resolution" value="1024 32"/>
+  <!-- 1024 unique azimuths: [-pi, pi) at 2*pi/1024; both raycasters use inclusive bounds. -->
+  <config key="azimuth_range" value="-3.141592653589793 3.1354567304382504"/>
+  <config key="elevation_range" value="-0.7853981633974483 0.7853981633974483"/>
+  <config key="min_range" value="0.30"/>
+  <config key="max_range" value="50"/>
+  <config key="update_rate" value="20"/>
+</mujocoinclude>

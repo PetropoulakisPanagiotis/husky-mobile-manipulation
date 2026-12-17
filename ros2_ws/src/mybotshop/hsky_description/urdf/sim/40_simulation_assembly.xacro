@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="41_simulation_gazebo_part.xacro" />
+  <xacro:include filename="42_simulation_mujoco_part.xacro" />
+
+  <xacro:macro name="hsky_sim" params="backend use_control use_manipulator_control xarm_dynamics_file">
+    <xacro:if value="${backend == 'gazebo'}">
+      <xacro:hsky_gazebo_sim use_control="${use_control}" />
+      <xacro:if value="${use_control}">
+        <xacro:hsky_platform_control />
+        <xacro:if value="${use_manipulator_control}">
+          <xacro:hsky_manipulator_control xarm_dynamics_file="${xarm_dynamics_file}" />
+        </xacro:if>
+      </xacro:if>
+    </xacro:if>
+    <xacro:if value="${backend == 'mujoco'}">
+      <xacro:if value="${use_control}">
+        <xacro:hsky_mujoco_control
+          use_manipulator_control="${use_manipulator_control}"
+          xarm_dynamics_file="${xarm_dynamics_file}" />
+      </xacro:if>
+    </xacro:if>
+  </xacro:macro>
+</robot>

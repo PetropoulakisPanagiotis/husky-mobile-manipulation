@@ -1,0 +1,9 @@
+# Shared physical navigation-only pose (radians); mimic joints are resolved from URDF.
+joint_positions:
+  arm_joint1: 0.0
+  arm_joint2: -1.39626
+  arm_joint3: -0.977384
+  arm_joint4: 0.0
+  arm_joint5: 2.44346
+  arm_joint6: 0.0
+  gripper_finger_joint: 0.0

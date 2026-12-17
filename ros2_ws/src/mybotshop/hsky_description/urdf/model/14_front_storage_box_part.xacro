@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!--
+    Trapezoid storage box for the bay above the A200 nose. All panels are
+    10 mm thick. The link origin is the center of the optional lid's top plane,
+    which is flush with the 2040 top frame at z=0.26432 in base_link.
+
+    In base_link coordinates the four side-profile corners are:
+      rear/top:    (0.224, 0.25432)
+      front/top:   (0.587, 0.25432)
+      front/bottom:(0.587, 0.104)
+      rear/bottom: (0.4185, 0.104)
+
+    Its 418 mm outer width leaves about 1 mm per side inside the top-frame side
+    rails. The front wall overlaps the front frame rail by 3 mm in the current
+    visual assembly; their fixed mounting contact is excluded in the SRDF.
+    The inclined rear wall follows the chassis nose, and the horizontal bottom
+    remains 0.3 mm above the bumper.
+
+    The optional 10 mm divider sits in the 11 mm wide, 3 mm deep groove and ends at the
+    open rim. The optional 363 x 418 x 10 mm lid rests on the shortened walls
+    and ends at the top-frame plane.
+
+    Five separate convex collision meshes preserve the open interior, including
+    in simulators that take a convex hull of each mesh. The divider and lid
+    use box collisions matching their physical dimensions.
+  -->
+  <xacro:macro name="front_trapezoid_storage_box" params="name parent_link with_lid:='false' with_divider:='true'">
+    <!-- CAD volume integrals of the watertight shell, divider and lid STLs.
+         Assumed mass: 2 kg for shell + divider (uniform density), 0.5 kg lid.
+         Lid transform matches the visual origin; combine about assembly COM.
+         Rows: shell, shell+divider, shell+lid, shell+divider+lid.
+         Columns: mass [kg], COM x/z [m], Ixx/Iyy/Izz/Ixz [kg m^2].
+         Replace these estimates using measured component masses when available. -->
+    <xacro:property name="basket_properties" value="${[
+        [1.67365790214, 0.0435163358721, -0.0964655593672, 0.0387963846492, 0.0246241242799, 0.0555393443333, 0.00320056195831],
+        [2, 0.0402362000675, -0.0940089284254, 0.0438078507725, 0.0253538195386, 0.0600472719704, 0.00328321433177],
+        [2.17365790214, 0.0339664577999, -0.0754260114316, 0.0493014956782, 0.0340030084673, 0.0689734517054, 0.00466247692835],
+        [2.5, 0.032588960054, -0.0762071427627, 0.0542612202736, 0.034602199897, 0.0734026170414, 0.00464455960809]]}" />
+    <xacro:property name="basket_index" value="${(2 if with_lid in (True, 'true', '1') else 0) + (1 if with_divider in (True, 'true', '1') else 0)}" />
+    <xacro:property name="basket_inertial" value="${basket_properties[basket_index]}" />
+    <xacro:property name="basket_mass_scale" value="${hsky_accessory_mass_scale}" />
+    <link name="${name}_link">
+      <inertial>
+        <origin xyz="${basket_inertial[1]} 0 ${basket_inertial[2]}" rpy="0 0 0" />
+        <mass value="${basket_inertial[0] * basket_mass_scale}" />
+        <inertia ixx="${basket_inertial[3] * basket_mass_scale}" ixy="0" ixz="${basket_inertial[6] * basket_mass_scale}"
+          iyy="${basket_inertial[4] * basket_mass_scale}" iyz="0" izz="${basket_inertial[5] * basket_mass_scale}" />
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/storage/front_trapezoid_storage_box.stl" />
+        </geometry>
+        <material name="storage_box_cyan" />
+      </visual>
+      <xacro:if value="${with_divider}">
+        <visual name="${name}_divider">
+          <geometry>
+            <mesh filename="package://hsky_description/meshes/accessories/storage/front_storage_box_divider.stl" />
+          </geometry>
+          <material name="${name}_divider_cyan">
+            <color rgba="0.00 0.72 0.95 1.0" />
+          </material>
+        </visual>
+        <collision name="${name}_divider_collision">
+          <origin xyz="0.0234139 0 -0.08141" />
+          <geometry>
+            <box size="0.010 0.402 0.14282" />
+          </geometry>
+        </collision>
+      </xacro:if>
+      <collision name="${name}_left_wall">
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/storage/front_storage_box_left_wall_collision.stl" />
+        </geometry>
+      </collision>
+      <collision name="${name}_right_wall">
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/storage/front_storage_box_right_wall_collision.stl" />
+        </geometry>
+      </collision>
+      <collision name="${name}_rear_wall">
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/storage/front_storage_box_rear_wall_collision.stl" />
+        </geometry>
+      </collision>
+      <collision name="${name}_front_wall">
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/storage/front_storage_box_front_wall_collision.stl" />
+        </geometry>
+      </collision>
+      <collision name="${name}_floor">
+        <geometry>
+          <mesh filename="package://hsky_description/meshes/accessories/storage/front_storage_box_floor_collision.stl" />
+        </geometry>
+      </collision>
+      <xacro:if value="${with_lid}">
+        <visual name="${name}_lid">
+          <!-- The STL rests on z=0 for fabrication; place its 10 mm height
+               between the shortened walls and the top-frame plane. -->
+          <origin xyz="0.002 0 -0.010" rpy="0 0 0" />
+          <geometry>
+            <mesh filename="package://hsky_description/meshes/accessories/storage/front_storage_box_lid.stl" />
+          </geometry>
+          <material name="storage_box_cyan" />
+        </visual>
+        <collision name="${name}_lid">
+          <origin xyz="0.002 0 -0.005" rpy="0 0 0" />
+          <geometry>
+            <box size="0.363 0.418 0.010" />
+          </geometry>
+        </collision>
+      </xacro:if>
+    </link>
+
+    <joint name="${name}_joint" type="fixed">
+      <origin xyz="0.4035 0 0.26432" rpy="0 0 0" />
+      <parent link="${parent_link}" />
+      <child link="${name}_link" />
+    </joint>
+  </xacro:macro>
+</robot>

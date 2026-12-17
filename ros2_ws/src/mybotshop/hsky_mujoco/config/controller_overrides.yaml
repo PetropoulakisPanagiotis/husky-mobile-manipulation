@@ -1,0 +1,7 @@
+/**/platform_velocity_controller:
+  ros__parameters:
+    # Ground truth adapter is the sole odom -> base_forward_link TF owner.
+    enable_odom_tf: false
+    tf_frame_prefix_enable: false
+    odom_frame_id: odom
+    base_frame_id: base_forward_link

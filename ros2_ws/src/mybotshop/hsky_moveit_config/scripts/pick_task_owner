@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Give one pick-and-place client at a time control of this robot."""
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import time
+import uuid
+
+import rclpy
+from rclpy.node import Node
+
+from hsky_moveit_config.srv import ClaimPickTask
+
+
+class PickTaskOwner(Node):
+    def __init__(self):
+        super().__init__('pick_task_owner')
+        # The robot host owns this record even when all CLI clients are remote.
+        # Keep the same inode while running and across arbiter restarts. A second
+        # arbiter for this service must never advertise a competing ROS server.
+        service = self.resolve_service_name('claim_pick_task')
+        key = hashlib.sha256(service.encode()).hexdigest()
+        cache = Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache')
+        directory = cache / 'hsky-pick-tasks'
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        path = directory / f'{self.context.get_domain_id()}-{key}'
+        self.record = path.open('a+', encoding='ascii')
+        try:
+            fcntl.flock(self.record, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            self.record.close()
+            raise RuntimeError(f'A task owner is already running for {self.get_namespace()}')
+        self.record.seek(0)
+        self.owner = self.record.read() or None
+        self.discovery_until = (time.monotonic() + ClaimPickTask.Request.DISCOVERY_WINDOW_S
+                                if self.owner else 0.)
+        self.create_service(ClaimPickTask, service, self.claim)
+
+    def record_task_owner(self, session):
+        self.record.truncate(0)
+        self.record.write(session or '')
+        self.record.flush()
+        os.fsync(self.record)
+        self.owner = session
+        self.discovery_until = 0.
+
+    def claim(self, request, reply):
+        # A unique publisher stays on the ROS graph for the lifetime of the CLI.
+        # Only grant after discovery so the next caller can see the current owner.
+        try:
+            session = uuid.UUID(hex=request.session).hex
+        except ValueError:
+            reply.status = reply.DISCOVERING
+            return reply
+        if request.release:
+            if self.owner == session:
+                self.record_task_owner(None)
+            reply.status = reply.RELEASED
+            return reply
+        if self.owner and self.owner != session and self.count_publishers(request.SESSION_PREFIX + self.owner):
+            # The recorded publisher is visible again. Its subsequent departure
+            # can free the task as soon as the middleware removes it.
+            self.discovery_until = 0.
+            reply.status = reply.BUSY
+        elif self.owner and self.owner != session and time.monotonic() < self.discovery_until:
+            # A restarted node may discover the new caller before the incumbent.
+            reply.status = reply.DISCOVERING
+        elif self.count_publishers(request.SESSION_PREFIX + session):
+            if self.owner != session:
+                self.record_task_owner(session)
+            reply.status = reply.GRANTED
+        else:
+            reply.status = reply.DISCOVERING
+        return reply
+
+
+def main():
+    rclpy.init()
+    robot = None
+    try:
+        robot = PickTaskOwner()
+        rclpy.spin(robot)
+    except RuntimeError as error:
+        raise SystemExit(str(error))
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if robot is not None:
+            robot.destroy_node()
+            robot.record.close()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

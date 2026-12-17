@@ -1,0 +1,194 @@
+# ==============================================================================
+# FAST COLLISION SAFETY FILTER — ROS 2 HUMBLE nav2_collision_monitor
+# ==============================================================================
+#
+# Purpose:
+#   Selected navigation controller cmd_vel_raw
+#             +
+#   live filtered/fused obstacle PointCloud2
+#             -> nav2_collision_monitor
+#             -> cmd_vel_collision_filtered
+#             -> one-sided safety_release_limiter
+#             -> cmd_vel
+#
+# Collision Monitor reductions/zero remain immediate. The downstream limiter
+# continuously bounds every later increase in command magnitude from its actual
+# final output, preventing jumps after STOP, SLOWDOWN, or Approach reductions.
+#
+# This node is deliberately downstream of global planner and the path follower. It does
+# NOT consume the global planner path. global planner handles path geometry/replanning; the
+# Collision Monitor operates on the velocity command that is about to be sent
+# to the robot and can scale it or replace it with zero immediately.
+#
+# Default obstacle source:
+#   hsky_lidar_fusion -> hsky_obstacle_filtering -> obstacle PointCloud2
+#   topic: sensors/lidar/fused/points_obstacles
+#
+# Fusion synchronizes, aligns and concatenates the two sensor clouds.
+# Downstream obstacle filtering is expected to:
+#   - reject the shared robot envelope;
+#   - apply a local reactive ROI (for example front +5 m / rear -3 m);
+#   - remove the flat-floor ground band;
+#   - voxel-downsample the result.
+#
+# IMPORTANT:
+# - Prefer the LIVE fused/sensor cloud for this safety layer. OctoMap's
+#   occupied-centers PointCloud2 is accepted technically, but it is a persistent
+#   map product with extra latency/stale occupancy and is therefore not the
+#   preferred emergency-collision source.
+# - Humble Collision Monitor is CPU-level collision mitigation, not a certified
+#   hard-real-time safety system.
+# - Humble ignores a source older than source_timeout. Full Safety gives the
+#   release limiter the same source, timeout, and frames so unavailable or
+#   stale observations command exact zero.
+# ==============================================================================
+
+/**:
+  ros__parameters:
+    # --------------------------------------------------------------------------
+    # ROS / frames
+    # --------------------------------------------------------------------------
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    transform_tolerance: 0.20
+
+    # Compensate the obstacle points for robot motion between the source stamp
+    # and the current command using the TF chain odom -> base_forward_link -> base_footprint.
+    base_shift_correction: true
+
+    # The monitor and the Full Safety observation guard use this same timeout.
+    # The fused LiDAR watchdog is currently 0.5 s, so use the same initial limit.
+    source_timeout: 0.50
+
+    # Humble stops publishing repeated zero commands after this duration while
+    # the requested safe velocity remains zero. The downstream velocity arbiter
+    # and base controller must therefore have their own fail-safe command timeout
+    # shorter than this value. The downstream safety_release_limiter also has
+    # its own cmd_vel input watchdog and republishes exact zero on stale input.
+    stop_pub_timeout: 2.0
+
+    # --------------------------------------------------------------------------
+    # Velocity-chain topics
+    # --------------------------------------------------------------------------
+    # Controller output before collision filtering.
+    cmd_vel_in_topic: navigation_controller/cmd_vel_raw
+
+    # Intermediate safety-filtered output. The one-sided release limiter owns
+    # the historical public cmd_vel topic downstream.
+    cmd_vel_out_topic: navigation_controller/cmd_vel_collision_filtered
+
+    # --------------------------------------------------------------------------
+    # Safety zones
+    # --------------------------------------------------------------------------
+    # All models are evaluated in base_footprint. STOP is listed first so a
+    # current hard-envelope intrusion short-circuits the remaining checks.
+    # Otherwise Approach predicts the commanded footprint motion and SlowZone
+    # remains as a conservative validation fallback.
+    #
+    # Padded Husky body envelope (also used by husky_ptgs.ini):
+    #   dimensions are derived from shared planning bounds at launch.
+    #
+    # Humble uses `points_inside > max_points` for STOP/SLOWDOWN. StopZone
+    # therefore triggers on its first current point (max_points=0), while
+    # SlowZone requires four current points (max_points=3).
+    polygons: ["StopZone", "FootprintApproach", "SlowZone"]
+
+    # Outer warning region: retain 20% of the requested linear/angular velocity.
+    # With the present controller limits, this caps motion inside the warning
+    # region to 0.10 m/s forward, 0.05 m/s reverse, and 0.12 rad/s yaw. This
+    # remains enabled as a conservative fallback while Approach is validated.
+    # Its asymmetric clearance from the padded body is 0.55 m front, 0.84 m
+    # rear, and 0.495 m on each side.
+    SlowZone:
+      type: polygon
+      action_type: slowdown
+      points: [
+        1.10,  0.90,
+        1.10, -0.90,
+        -1.50, -0.90,
+        -1.50,  0.90
+      ]
+      max_points: 3
+      slowdown_ratio: 0.20
+      visualize: true
+      polygon_pub_topic: safety/slow_zone
+      enabled: true
+
+    # Velocity-aware predictive layer. Humble obtains this robot footprint from
+    # a live geometry_msgs/msg/PolygonStamped topic; static `points` in this
+    # block are not used for an Approach polygon. static_robot_envelope should
+    # publish its planning footprint on this relative topic in the same namespace.
+    # The publisher reads the same shared planning margin as the planner.
+    #
+    # The monitor projects the CURRENT COMMANDED twist for up to 1.50 s and
+    # scales all velocity components by collision_time / 1.50. It does not use
+    # measured velocity, acceleration/braking dynamics, future path curvature,
+    # or predicted obstacle motion. Profile CPU load with the fused cloud: a
+    # 0.05 s step gives at most 31 projection samples per command.
+    #
+    # Humble's initial Approach check uses `points_inside >= max_points`, so
+    # max_points=0 would report an immediate collision even with zero points.
+    # Keep this value positive; max_points=1 is the most sensitive usable
+    # baseline (one current point or two points at a projected step).
+    FootprintApproach:
+      type: polygon
+      action_type: approach
+      # footprint_topic comes from the selected shared Envelope in the normal launch.
+      time_before_collision: 1.50
+      simulation_time_step: 0.05
+      max_points: 1
+      visualize: true
+      polygon_pub_topic: safety/approach_footprint
+      enabled: true
+
+    # Inner emergency region: publish exactly zero x/y/yaw velocity.
+    # Its bounds intentionally MATCH the shared planning footprint:
+    #   dimensions are derived from shared planning bounds at launch.
+    #
+    # This removes the planner/executor contradiction: an obstacle that is
+    # outside the planner's hard collision envelope cannot independently trip
+    # this fixed STOP polygon. Approach and SlowZone provide earlier reduction.
+    # max_points=0 makes the first current fused-cloud point inside the hard
+    # envelope trigger STOP (Humble evaluates points_inside > max_points).
+    #
+    # The footprint alone cannot establish stopping distance. Measure latency
+    # and braking across simulated directions, payloads, floors and speeds.
+    # A constant-deceleration estimate for the trigger distance is
+    #
+    #   v*T_latency + v^2/(2*a_brake) + residual_margin
+    #
+    # If that distance exceeds the physical margin already contained in the
+    # padded footprint (0.05 m front/rear, 0.07 m sides), enlarge the global planner hard
+    # planning margin centrally; do not create a larger unplanned guard.
+    StopZone:
+      type: polygon
+      action_type: stop
+      # points injected from robot geometry at launch (same as planner)
+      max_points: 0
+      visualize: true
+      polygon_pub_topic: safety/stop_zone
+      enabled: true
+
+    # --------------------------------------------------------------------------
+    # Observation sources
+    # --------------------------------------------------------------------------
+    observation_sources: ["fused_lidar"]
+
+    fused_lidar:
+      type: pointcloud
+      # The Safety launch takes the topic from the selected Obstacle Filter.
+      # Defensive second height gate. The fusion cloud is already expected to
+      # contain only collision-relevant obstacle heights.
+      min_height: 0.05
+      max_height: 2.00
+      enabled: true
+
+    # The Ouster minimum range is measured from its sensor origin and is not a
+    # robot-body clearance. Keep the filtered Ouster+Hokuyo fusion here so the
+    # complementary sensor geometry can reduce blind coverage near the chassis.
+
+    # Experimental alternative (NOT the recommended safety source):
+    # Override fused_lidar.topic at launch with:
+    #   navigation/octomap/occupied_centers
+    # This works because octomap_point_cloud_centers is PointCloud2, but it is
+    # a persistent global-map representation rather than an immediate sensor view.

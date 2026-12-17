@@ -1,0 +1,178 @@
+/**:
+  ros__parameters:
+    # Manual gate: receive/inspect a path first, then call the start service.
+    enabled_at_startup: false
+    auto_disable_at_goal: true
+
+    # Diagnostic-only map-frame trajectory tracker launched alongside APP.
+    # Publishes robot_trajectory and robot_trajectory_recent for RViz.
+    enable_robot_trajectory_tracker: true
+    # Local TF/odom/path-deviation faults publish zero and require an explicit
+    # restart. Planner invalidations enter BLOCKED_WAITING_FOR_PLAN; an
+    # implausible path association enters PROJECTION_LOST. Both remain armed
+    # and publish zero until valid input returns.
+    fault_requires_restart: true
+
+    global_plan_topic: navigation/global_plan
+    odom_topic: localization/odometry
+    # Historical/final public APP output. With Collision Monitor enabled, the
+    # launch overrides the controller itself to cmd_vel_raw and the downstream
+    # release limiter publishes this final safety-limited topic. twist_mux uses
+    # this as its autonomous-navigation source.
+    cmd_vel_topic: navigation_controller/cmd_vel
+    completion_topic: navigation_controller/completion
+    controller_state_topic: navigation_controller/state
+    controller_backend_topic: navigation_controller/backend
+    controller_enabled_topic: navigation_controller/enabled
+    # Dedicated volatile controller->manager event. APP publishes the active
+    # plan_id here only when a terminal miss is too large for local correction.
+    terminal_replan_request_topic: navigation_controller/terminal_replan_request
+    # Alignment safety: same LIVE shared grid and hard rectangle as the manager.
+    general_replan_request_topic: navigation_controller/general_replan_request
+    # ROS diagnostics: radians on the wire; RViz panel displays degrees.
+    tracking_yaw_error_topic: navigation_controller/tracking_yaw_error
+    tracking_yaw_error_peak_topic: navigation_controller/tracking_yaw_error_peak
+    rotation_grid_topic: navigation/octomap/projected_map
+    rotation_grid_max_age: 2.5
+    rotation_occupancy_threshold: 50
+    rotation_unknown_is_obstacle: true
+    rotation_max_angular_step: 0.05
+    # rotation_footprint_* supplied at launch from the shared planning profile.
+    start_service: navigation_controller/start
+    stop_service: navigation_controller/stop
+
+    base_frame: base_footprint
+    # Simulation fallback for a path with an empty Path.header.frame_id.
+    fallback_path_frame: map
+
+    control_frequency: 30.0
+    # Fail closed when the controller executor/timer misses this much steady
+    # wall-clock time between control callbacks. This matches the downstream
+    # release-limiter stale-input timeout.
+    max_control_gap: 0.20
+    max_tf_age: 0.30
+    # GlobalPlanManager owns active-route validity continuously. path_timeout=0
+    # disables only the accepted-path age watchdog; all other safety checks remain.
+    path_timeout: 0.0
+    ignore_path_timeout_in_terminal_approach: false
+    terminal_approach_distance: 0.30
+    odom_timeout: 0.40
+    require_odometry: true
+    publish_zero_when_waiting_for_path: true
+
+    # Initial unloaded / dummy-payload values. Check the simulated load before use.
+    desired_linear_velocity: 0.4
+    max_forward_velocity: 0.4
+    max_reverse_velocity: 0.4
+    max_angular_velocity: 0.4
+    max_linear_acceleration: 0.4
+    max_linear_deceleration: 0.4
+
+    # Conservative braking model used by the speed planner. Keeping this below
+    # max_linear_deceleration starts planned braking earlier.
+    stopping_deceleration: 0.10
+
+    max_angular_acceleration: 0.30
+    # Coupled final-command envelope: APP reduces |v| as needed so
+    # |v * omega| does not exceed this value.
+    max_lateral_acceleration: 0.20
+
+    # Adaptive Pure Pursuit: Ld = nominal + lookahead_time * |v|, clamped.
+    lookahead_distance: 0.35
+    min_lookahead_distance: 0.20
+    max_lookahead_distance: 0.55
+    lookahead_time: 0.30
+    max_path_deviation: 0.35
+
+    # Tracking-error slowdown hysteresis. max_path_deviation remains the hard
+    # PATH_DEVIATION stop/fault.
+    tracking_error_slowdown_enabled: true
+    tracking_error_slowdown_enter_threshold: 0.075
+    tracking_error_slowdown_exit_threshold: 0.05
+    tracking_error_slowdown_speed_scale: 0.50
+
+    # Final-goal approach speed cap. Curvature/tracking/braking limits may reduce
+    # this further.
+    goal_approach_speed_limit_distance: 0.45
+    goal_approach_max_velocity: 0.10
+
+    # Independent along-path gate for entering terminal goal completion.
+    goal_path_progress_tolerance: 0.30
+
+    # Strict final mission-position success tolerance.
+    goal_position_tolerance: 0.12
+
+    # Positional hysteresis used only while final yaw rotation or its commanded
+    # stop is still in progress. It never authorizes settling or GOAL_REACHED.
+    goal_position_realign_tolerance: 0.20
+
+    # Terminal XY recovery architecture:
+    #   - terminal capture starts at <= 0.10 m and remains sticky;
+    #   - active final-yaw motion may finish while XY remains <= 0.13 m;
+    #   - final settling/success still requires XY <= 0.10 m;
+    #   - local recovery drives to the inner 0.07 m target for 3 cm headroom;
+    #   - recovery starts only after 3 fresh near-zero odometry samples spanning
+    #     at least 0.15 s, then chooses forward/reverse to minimize rotation;
+    #   - translation must improve XY error by 2.5 cm every 3.0 s;
+    #   - each local attempt is hard-bounded to 10 s and at most two attempts are
+    #     allowed per terminal-goal episode;
+    #   - errors > 0.30 m remain stopped and request a fresh global planner plan.
+    terminal_position_recovery_max_distance: 0.30
+    terminal_position_recovery_target_tolerance: 0.06
+    terminal_position_recovery_velocity: 0.04
+    # Gentle heading correction during forward/reverse XY recovery translation.
+    # Recovery in-place rotation keeps path_heading_kp below.
+    terminal_recovery_heading_kp: 1.0
+    terminal_position_recovery_heading_tolerance: 0.20944  # rad ~= 12 deg
+    terminal_position_recovery_stop_dwell_time: 0.15
+    terminal_position_recovery_min_odom_samples: 3
+    terminal_position_recovery_max_attempts: 3
+    terminal_position_recovery_timeout: 10.0
+    terminal_position_recovery_progress_timeout: 3.0
+    terminal_position_recovery_min_progress: 0.025
+
+    goal_yaw_tolerance: 0.10472
+    # Wider yaw re-entry threshold after final yaw alignment.
+    goal_yaw_realign_tolerance: 0.185
+
+    # Tighter stop classification for a 10 cm terminal-position requirement.
+    # Verify stationary odometry noise stays below these values in the simulator.
+    goal_stop_speed_tolerance: 0.02
+    goal_stop_angular_speed_tolerance: 0.03
+
+    # Require stable stopped motion before authoritative success.
+    goal_dwell_time: 0.50
+    rotate_to_goal: true
+    goal_yaw_kp: 0.55
+
+    # Planner-agnostic automatic alignment. Enable for collision-checked
+    # path-heading rotations, or disable for a no-pivot lattice trajectory.
+    # With this disabled, excessive path-pose yaw error stops and requests replanning.
+    enable_auto_heading_alignment: true
+    max_path_heading_error: 1.308996939  # rad = 75 degrees (initial threshold; tune for clearance)
+    rotate_to_path_heading: true
+    rotate_to_path_heading_enter_threshold: 0.80
+    rotate_to_path_heading_exit_threshold: 0.45
+    path_heading_kp: 1.7
+
+    # Bidirectional Husky execution profile.
+    forward_only: false
+    allow_reverse: true
+
+    # Forward/reverse cusp handling.
+    cusp_position_tolerance: 0.10
+    cusp_speed_tolerance: 0.04
+    cusp_angular_speed_tolerance: 0.05
+    direction_change_stop_dwell_time: 0.15
+    direction_change_min_odom_samples: 3
+
+    min_path_point_spacing: 0.01
+    # Near-duplicate poses are dropped only if XY and available yaw both agree.
+    # Explicit unsupported intermediate in-place pivots are rejected, not skipped.
+    min_path_yaw_spacing: 0.034906585  # rad = 2 degrees
+    reverse_detection_cosine: 0.20
+
+    # Hard path-association gate.
+    projection_localization_margin: 0.25
+    projection_backward_margin: 0.25
+    initial_projection_max_s: 1.00

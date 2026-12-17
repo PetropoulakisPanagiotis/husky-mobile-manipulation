@@ -1,0 +1,25 @@
+# Use the existing initial pose with damping and friction tuned for MuJoCo position actuators.
+joint1:
+  damping: 1.0
+  friction: 0.2
+  initial_value: 0.0
+joint2:
+  damping: 1.0
+  friction: 0.2
+  initial_value: 0.0
+joint3:
+  damping: 1.0
+  friction: 0.2
+  initial_value: -1.57
+joint4:
+  damping: 1.0
+  friction: 0.2
+  initial_value: 0.0
+joint5:
+  damping: 1.0
+  friction: 0.2
+  initial_value: 1.57
+joint6:
+  damping: 1.0
+  friction: 0.2
+  initial_value: 1.57

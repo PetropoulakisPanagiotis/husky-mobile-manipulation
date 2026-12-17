@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>hsky_pick_place</name>
+  <version>0.1.0</version>
+  <description>Coordinate-driven pick and place for the HSKY xArm6 and Robotiq gripper.</description>
+  <maintainer email="PetropoulakisPanagiotis@users.noreply.github.com">Panagiotis Petropoulakis</maintainer>
+  <license file="LICENSE">MIT</license>
+  <author>Panagiotis Petropoulakis</author>
+  <author>Chen Jun</author>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <exec_depend>control_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>hsky_common</exec_depend>
+  <exec_depend>hsky_sim_interfaces</exec_depend>
+  <!-- Default to Fortress. A MuJoCo build can opt into both simulators. -->
+  <exec_depend condition="$HSKY_ENABLE_GAZEBO == '1' or ($HSKY_ENABLE_GAZEBO != '0' and $HSKY_ENABLE_MUJOCO != '1')">hsky_gazebo</exec_depend>
+  <exec_depend>hsky_moveit_config</exec_depend>
+  <exec_depend condition="$HSKY_ENABLE_MUJOCO == '1'">hsky_mujoco</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>moveit_msgs</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <exec_depend>ros2run</exec_depend>
+  <exec_depend>ros2topic</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>shape_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>unique_identifier_msgs</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>ament_index_python</test_depend>
+  <test_depend>hsky_description</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+  <test_depend>xacro</test_depend>
+  <test_depend>trajectory_msgs</test_depend>
+  <test_depend>tf2_ros_py</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

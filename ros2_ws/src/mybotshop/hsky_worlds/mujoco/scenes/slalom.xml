@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujocoinclude>
+  <worldbody>
+    <geom name="floor" type="plane" pos="0 0 0" size="0 0 0.1" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.2 0.25 0.3 1" />
+    <geom name="wall_01" type="box" pos="-2.075 0 0.75" size="0.075 5 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_02" type="box" pos="10.075 0 0.75" size="0.075 5 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_03" type="box" pos="4 -5.075 0.75" size="6.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_04" type="box" pos="4 5.075 0.75" size="6.15 0.075 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_05" type="box" pos="2 -1.8 0.75" size="0.075 3.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_06" type="box" pos="4.5 1.8 0.75" size="0.075 3.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <geom name="wall_07" type="box" pos="7 -1.8 0.75" size="0.075 3.2 0.75" condim="3" priority="1" friction="0.6 0.03 0.001" rgba="0.5 0.54 0.58 1" />
+    <light name="scene_light" type="directional" pos="0 0 3" />
+  </worldbody>
+</mujocoinclude>

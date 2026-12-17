@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>simple_astar_planner</name>
+  <version>0.1.0</version>
+  <description>Standalone ROS 2 A* occupancy-grid planner with LOS simplification.</description>
+
+  <maintainer email="PetropoulakisPanagiotis@users.noreply.github.com">Panagiotis Petropoulakis</maintainer>
+  <license file="LICENSE">Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>hsky_robot_envelope</exec_depend>
+
+  <depend>geometry_msgs</depend>
+  <depend>mrpt_msgs</depend>
+  <depend>mrpt_nav_interfaces</depend>
+  <depend>nav_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

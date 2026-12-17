@@ -1,0 +1,61 @@
+# ==============================================================================
+# CONTINUOUS ONE-SIDED SAFETY LIMITER
+# ==============================================================================
+#
+# Chain:
+#   Adaptive Pure Pursuit cmd_vel_raw
+#       -> nav2_collision_monitor
+#       -> cmd_vel_collision_filtered
+#       -> safety_release_limiter (+ manager protective-hold gate)
+#       -> cmd_vel
+#
+# Policy on EVERY fresh sample (Husky planar DOFs only):
+#   - exact STOP remains immediate;
+#   - same-direction reductions remain immediate;
+#   - later linear.x/angular.z magnitude increases are acceleration-limited from
+#     the ACTUAL final Twist published by this node on the previous sample;
+#   - linear.x forward/reverse reversal brakes the complete Twist to exact zero;
+#   - angular.z left/right reversal does NOT stop linear.x: yaw rate slews through
+#     zero under max_angular_acceleration;
+#   - after both limits, |linear.x * angular.z| is bounded by reducing linear.x
+#     first, preserving steering authority.
+#
+# Therefore STOP->GO, SLOWDOWN->GO, Approach 30%->70%, and Approach->GO cannot
+# jump directly back to the controller's pre-filter command, while ordinary
+# S-curve steering reversals no longer stop the complete Husky.
+#
+# Stale input, invalid input, ROS-time reset, startup, and the manager protective
+# hold all command exact zero. Safety reductions are never delayed.
+#
+# IMPORTANT: max_linear_acceleration, max_angular_acceleration, and
+# max_lateral_acceleration are NOT duplicated in this file. The launch files
+# source those values directly from the Adaptive Pure Pursuit controller
+# parameter file and inject them into this node, so APP and the downstream
+# safety limiter use one source of truth.
+# ==============================================================================
+
+/**:
+  ros__parameters:
+    input_topic: navigation_controller/cmd_vel_collision_filtered
+    output_topic: navigation_controller/cmd_vel
+
+    # GlobalPlanManager asserts this Bool only after a persistent Collision
+    # Monitor STOP has triggered event-driven replanning. While true, the
+    # limiter publishes exact zero regardless of a transient nonzero Collision
+    # Monitor output. When false again, continuous one-sided limiting resumes
+    # from the exact-zero final output. Navigation bringup enables this gate
+    # with its manager; standalone use can enable it with a live Bool publisher.
+    protective_hold_enabled: false
+    protective_hold_topic: navigation/collision_protective_hold
+    protective_hold_timeout: 1.0
+
+    # Collision Monitor normally republishes each incoming controller command.
+    # At 30 Hz, 0.20 s permits several missed samples but still fails closed
+    # quickly if the monitor/process disappears. The node rejects configurations
+    # with fewer than four watchdog checks per timeout interval.
+    input_timeout: 0.20
+    watchdog_frequency: 20.0
+
+    # Every Twist component at/below this magnitude is treated as exact zero.
+    # Keep this tiny; it is not a user-facing stop-speed threshold.
+    zero_epsilon: 0.000001

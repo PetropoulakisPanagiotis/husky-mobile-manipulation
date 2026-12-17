@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hsky_mujoco</name>
+  <version>0.1.0</version>
+  <description>MuJoCo 4 simulation of the HSKY mobile manipulator.</description>
+
+  <maintainer email="PetropoulakisPanagiotis@users.noreply.github.com">Panagiotis Petropoulakis</maintainer>
+  <license file="LICENSE">MIT</license>
+  <license>CC0-1.0</license>
+  <license>CC-BY-4.0</license>
+  <author>Panagiotis Petropoulakis</author>
+  <author>Chen Jun</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">hsky_sim_interfaces</depend>
+  <depend>geometry_msgs</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">ament_index_cpp</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">assimp</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">mujoco_vendor</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">mujoco_ros2_control_plugins</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">opengl</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">pluginlib</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">rclcpp</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">realtime_tools</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">sensor_msgs</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">std_srvs</depend>
+  <depend condition="$HSKY_ENABLE_MUJOCO == '1'">tinyxml2_vendor</depend>
+
+  <exec_depend>hsky_common</exec_depend>
+  <exec_depend>hsky_worlds</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>diff_drive_controller</exec_depend>
+  <exec_depend>hsky_description</exec_depend>
+  <exec_depend>hsky_self_filtering_ros</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>joint_trajectory_controller</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend condition="$HSKY_ENABLE_MUJOCO == '1'">mujoco_3d_lidar</exec_depend>
+  <exec_depend condition="$HSKY_ENABLE_MUJOCO == '1'">mujoco_ros2_control</exec_depend>
+  <exec_depend>gripper_controllers</exec_depend>
+  <exec_depend>python3-pyqt5</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>tf2_ros_py</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+  <exec_depend>twist_mux</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>xdotool</exec_depend>
+
+  <test_depend>python3-numpy</test_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>ament_cmake_ros</test_depend>
+  <test_depend>tf2_geometry_msgs</test_depend>
+  <test_depend>tf2_msgs</test_depend>
+  <test_depend>rcl_interfaces</test_depend>
+  <test_depend>rosgraph_msgs</test_depend>
+  <test_depend condition="$HSKY_ENABLE_MUJOCO == '1'">mujoco_ros2_control_msgs</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,24 @@
+joint1:
+  damping: 1500.0
+  friction: 800.0
+  initial_value: 0.0
+joint2:
+  damping: 1500.0
+  friction: 800.0
+  initial_value: 0.0
+joint3:
+  damping: 1500.0
+  friction: 800.0
+  initial_value: -1.57
+joint4:
+  damping: 1500.0
+  friction: 800.0
+  initial_value: 0.0
+joint5:
+  damping: 1500.0
+  friction: 800.0
+  initial_value: 1.57
+joint6:
+  damping: 1500.0
+  friction: 800.0
+  initial_value: 1.57
